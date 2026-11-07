@@ -11,6 +11,18 @@
   "index": true,
   "repoIdx": 0
 },
+{
+  "name": "Los 5 Caminos.md",
+  "download_url": "https://raw.githubusercontent.com/proc3r/005-DOCUMENTOS-PROC3R/master/Los%205%20Caminos.md",
+  "coverUrl": "https://raw.githubusercontent.com/proc3r/005-DOCUMENTOS-PROC3R/master/adjuntos/Cinco%20Caminos.jpg",
+  "displayName": "Los 5 Caminos",
+  "chaptersCount": 7,
+  "readingTime": "4 h 15 min",
+  "hasSynopsis": false,
+  "soundtrack": "EqbnlPZKEcM",
+  "index": true,
+  "repoIdx": 0
+},
 
 {
   "name": "Modelo Noumenico.md",
