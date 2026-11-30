@@ -1,11 +1,51 @@
 {
   "modo": "lista",
   "vivo_id": "Fy4HoKHmA64",
-  "respaldo_id": "JVuScnjlei8",
+  "vivo_inicio_seg": 0,
+  "respaldo_id": "mCLJcpPLLd8",
+  "respaldo_inicio_seg": 0,
   "aleatorio": true,
   "lista_videos": [
-    "714cEStttrU",
     "JVuScnjlei8",
+    "mCLJcpPLLd8",
+    "714cEStttrU",
     "f9pZp-279wA"
+  ],
+  "lista_referencia": [
+    {
+      "id": "JVuScnjlei8",
+      "titulo": "",
+      "inicio_seg": 0
+    },
+    {
+      "id": "mCLJcpPLLd8",
+      "titulo": "",
+      "inicio_seg": 0
+    },
+    {
+      "id": "714cEStttrU",
+      "titulo": "",
+      "inicio_seg": 0
+    },
+    {
+      "id": "f9pZp-279wA",
+      "titulo": "",
+      "inicio_seg": 0
+    }
+  ],
+  "transicion": {
+    "segundos_previos": 120,
+    "video_id": "mCLJcpPLLd8",
+    "inicio_seg": 0,
+    "prefijo_texto": "A CONTINUACIÓN:"
+  },
+  "grilla_horaria": [
+    {
+      "dia": "todos",
+      "hora": "20:00",
+      "video_id": "_9zmtz_lKUk",
+      "inicio_seg": 12056,
+      "titulo": "Programa"
+    }
   ]
 }
