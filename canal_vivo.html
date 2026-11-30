@@ -3,18 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PROC3R · Estación en Vivo</title>
+    <title>PROC3R · ESTACIÓN EN VIVO</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --widget-scale: 1;
-            --subtitle-size: clamp(1.1rem, 3.2vw, 1.5rem);
-            --circle-size: 118px;
-            --circle-font: 1rem;
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -28,6 +21,7 @@
             color: #f1f5f9;
             overflow: hidden;
             font-family: 'Barlow', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-transform: uppercase;
         }
 
         .player-wrap {
@@ -38,13 +32,6 @@
             border: 1px solid rgba(57, 255, 20, 0.45);
             box-shadow: 0 0 22px rgba(57, 255, 20, 0.16) inset;
             overflow: hidden;
-        }
-
-        .player-scaler {
-            width: 100%;
-            height: 100%;
-            transform: scale(var(--widget-scale));
-            transform-origin: center center;
         }
 
         #player {
@@ -76,7 +63,7 @@
             font-family: 'Barlow', sans-serif;
             font-style: italic;
             font-weight: 600;
-            font-size: var(--subtitle-size);
+            font-size: clamp(1rem, 3vw, 1.35rem);
             letter-spacing: 0.8px;
             color: #f3e8ff;
             text-shadow:
@@ -86,8 +73,8 @@
         }
 
         .portal-circle-btn {
-            width: var(--circle-size);
-            height: var(--circle-size);
+            width: 108px;
+            height: 108px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 30%, rgba(216, 180, 254, 0.34), rgba(126, 34, 206, 0.42) 65%, rgba(59, 7, 100, 0.62));
             border: 1.5px solid rgba(216, 180, 254, 0.85);
@@ -95,7 +82,7 @@
             font-family: 'Barlow', sans-serif;
             font-style: normal;
             font-weight: 700;
-            font-size: var(--circle-font);
+            font-size: 0.88rem;
             letter-spacing: 0.4px;
             line-height: 1.15;
             text-align: center;
@@ -115,17 +102,6 @@
 
         .portal-circle-btn:hover {
             transform: scale(1.06);
-        }
-
-        body.widget-mode {
-            --subtitle-size: 0.95rem;
-            --circle-size: 82px;
-            --circle-font: 0.78rem;
-        }
-
-        body.widget-mode .portal-overlay {
-            gap: 8px;
-            padding: 6px;
         }
 
         .remute-chip {
@@ -154,35 +130,98 @@
 </head>
 <body>
     <div class="player-wrap">
-        <div class="player-scaler" id="playerScaler">
-            <div id="player"></div>
-        </div>
+        <div id="player"></div>
 
         <div class="portal-overlay" id="portalOverlay">
-            <div class="muted-subtitle">audio desactivado</div>
-            <button type="button" class="portal-circle-btn" id="btnActivateAudio">Activar audio</button>
+            <div class="muted-subtitle">AUDIO DESACTIVADO</div>
+            <button type="button" class="portal-circle-btn" id="btnActivateAudio">ACTIVAR AUDIO</button>
         </div>
 
-        <button type="button" class="remute-chip" id="btnRemute">Silenciar</button>
+        <button type="button" class="remute-chip" id="btnRemute">SILENCIAR</button>
     </div>
 
     <script>
-        (function () {
-            var params = new URLSearchParams(window.location.search);
-            var modo = params.get("modo");
-            var escalaParam = parseFloat(params.get("escala"));
-
-            if (modo === "widget") {
-                document.body.classList.add("widget-mode");
-            }
-            if (!isNaN(escalaParam) && escalaParam > 0.3 && escalaParam <= 1.5) {
-                document.documentElement.style.setProperty("--widget-scale", String(escalaParam));
-            }
-        })();
-
-        var VIDEO_ID = "qh3OJyXZcBg";
+        var FALLBACK_VIDEO_ID = "Fy4HoKHmA64";
         var player;
+        var apiLista = false;
+        var colaPendiente = null;
         var audioActivo = false;
+        var listaVideos = [];
+        var indiceLista = 0;
+        var esAleatorio = true;
+
+        function elegirVideoDeConfig(cfg) {
+            if (!cfg) return FALLBACK_VIDEO_ID;
+
+            if (cfg.modo === "vivo" && cfg.vivo_id) {
+                return cfg.vivo_id;
+            }
+
+            if (cfg.modo === "lista" && Array.isArray(cfg.lista_videos) && cfg.lista_videos.length > 0) {
+                listaVideos = cfg.lista_videos.slice();
+                esAleatorio = Boolean(cfg.aleatorio);
+                if (esAleatorio) {
+                    indiceLista = Math.floor(Math.random() * listaVideos.length);
+                } else {
+                    indiceLista = 0;
+                }
+                return listaVideos[indiceLista];
+            }
+
+            if (cfg.respaldo_id) {
+                return cfg.respaldo_id;
+            }
+
+            return FALLBACK_VIDEO_ID;
+        }
+
+        function avanzarSiguienteVideo() {
+            if (listaVideos.length === 0) return;
+            if (esAleatorio && listaVideos.length > 1) {
+                var siguiente = indiceLista;
+                while (siguiente === indiceLista) {
+                    siguiente = Math.floor(Math.random() * listaVideos.length);
+                }
+                indiceLista = siguiente;
+            } else {
+                indiceLista = (indiceLista + 1) % listaVideos.length;
+            }
+            var nextId = listaVideos[indiceLista];
+            if (player && player.loadVideoById) {
+                player.loadVideoById(nextId);
+            }
+        }
+
+        function cargarVideoEnReproductor(videoId) {
+            if (apiLista && player && player.loadVideoById) {
+                player.loadVideoById(videoId);
+                setTimeout(function () {
+                    try {
+                        player.mute();
+                        player.playVideo();
+                        setAudioState(false);
+                    } catch (e) {}
+                }, 250);
+            } else {
+                colaPendiente = videoId;
+            }
+        }
+
+        function cargarConfiguracionYVideo() {
+            var urlConfig = "canal_config.json?t=" + Date.now();
+            fetch(urlConfig, { cache: "no-store" })
+                .then(function (resp) {
+                    if (!resp.ok) throw new Error("NO_JSON");
+                    return resp.json();
+                })
+                .then(function (cfg) {
+                    var elegido = elegirVideoDeConfig(cfg);
+                    cargarVideoEnReproductor(elegido);
+                })
+                .catch(function () {
+                    cargarVideoEnReproductor(FALLBACK_VIDEO_ID);
+                });
+        }
 
         var tag = document.createElement("script");
         tag.src = "https://www.youtube.com/iframe_api";
@@ -203,10 +242,11 @@
         }
 
         function onYouTubeIframeAPIReady() {
+            var idInicial = colaPendiente || FALLBACK_VIDEO_ID;
             player = new YT.Player("player", {
                 width: "100%",
                 height: "100%",
-                videoId: VIDEO_ID,
+                videoId: idInicial,
                 playerVars: {
                     autoplay: 1,
                     mute: 1,
@@ -221,17 +261,25 @@
         }
 
         function onPlayerReady() {
+            apiLista = true;
             try {
                 player.mute();
                 player.playVideo();
                 setAudioState(false);
             } catch (e) {}
+            if (colaPendiente) {
+                var idPendiente = colaPendiente;
+                colaPendiente = null;
+                cargarVideoEnReproductor(idPendiente);
+            }
         }
 
         function onPlayerStateChange(event) {
             if (event.data === YT.PlayerState.PLAYING) {
                 var mutedNow = player.isMuted ? player.isMuted() : true;
                 setAudioState(!mutedNow);
+            } else if (event.data === YT.PlayerState.ENDED && listaVideos.length > 0) {
+                avanzarSiguienteVideo();
             }
         }
 
@@ -252,6 +300,8 @@
                 setAudioState(false);
             } catch (e) {}
         });
+
+        cargarConfiguracionYVideo();
     </script>
 </body>
 </html>

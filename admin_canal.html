@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROC3R · Base de Operaciones del Canal</title>
+
+    <style>
+        :root {
+            --bg: #070a12;
+            --panel: rgba(14, 20, 36, 0.92);
+            --border: rgba(255, 204, 0, 0.3);
+            --gold: #ffcc00;
+            --neon-green: #39ff14;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 20px; }
+        .admin-shell { max-width: 780px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+        h1 { color: var(--gold); font-size: 1.4rem; margin-bottom: 6px; letter-spacing: 1px; }
+        p.sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
+
+        .section { background: rgba(8, 12, 22, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+        .section-title { font-size: 0.8rem; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+
+        .mode-selector { display: flex; gap: 10px; margin-bottom: 10px; }
+        .mode-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text-muted); font-weight: 700; cursor: pointer; text-align: center; }
+        .mode-btn.active { background: rgba(255, 204, 0, 0.2); color: var(--gold); border-color: var(--gold); }
+
+        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+        label { font-size: 0.8rem; color: var(--text-muted); }
+        input[type="text"], textarea { background: #0a0f1d; border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; outline: none; }
+        textarea { height: 90px; resize: vertical; }
+
+        .btn-action { background: var(--gold); color: #000; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+        .btn-action:hover { opacity: 0.9; }
+
+        pre { background: #04060b; border: 1px solid rgba(57, 255, 20, 0.3); border-radius: 8px; padding: 12px; font-size: 0.8rem; color: var(--neon-green); overflow-x: auto; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+<div class="admin-shell">
+    <h1>PROC3R · Base de Operaciones</h1>
+    <p class="sub">Administrador de señal y programación para canal_vivo.html</p>
+
+    <div class="section">
+        <div class="section-title">Modo de Emisión Activo</div>
+        <div class="mode-selector">
+            <div class="mode-btn active" id="btnModeVivo" onclick="setMode('vivo')">EN VIVO</div>
+            <div class="mode-btn" id="btnModeLista" onclick="setMode('lista')">PROGRAMACIÓN / LISTA</div>
+            <div class="mode-btn" id="btnModeRespaldo" onclick="setMode('respaldo')">VIDEO RESPALDO</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Configuración del Vivo</div>
+        <div class="field">
+            <label for="liveId">ID o URL del Video en Vivo de YouTube:</label>
+            <input type="text" id="liveId" value="Fy4HoKHmA64" placeholder="Ej: Fy4HoKHmA64">
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Programación de Lista (Videos Rotativos)</div>
+        <div class="field">
+            <label for="videoList">IDs de YouTube (uno por línea o separados por coma):</label>
+            <textarea id="videoList" placeholder="Fy4HoKHmA64&#10;dQw4w9WgXcQ&#10;3JZ_D3ELwOQ"></textarea>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+            <input type="checkbox" id="chkRandom" checked>
+            <label for="chkRandom" style="cursor:pointer; color: #fff;">Reproducción Aleatoria (Shuffle al iniciar)</label>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Video de Respaldo Fijo</div>
+        <div class="field">
+            <label for="backupId">ID del Video Destacado de Respaldo:</label>
+            <input type="text" id="backupId" value="Fy4HoKHmA64" placeholder="Ej: Fy4HoKHmA64">
+        </div>
+    </div>
+
+    <button class="btn-action" onclick="generarJSON()">Generar canal_config.json</button>
+
+    <div class="section" style="margin-top: 16px;">
+        <div class="section-title">Archivo Config Resultante (Guardar como canal_config.json en GitHub)</div>
+        <pre id="jsonOutput">Haz clic en "Generar canal_config.json" para ver el código...</pre>
+    </div>
+</div>
+
+<script>
+    var modoActual = "vivo";
+
+    function setMode(modo) {
+        modoActual = modo;
+        document.getElementById("btnModeVivo").classList.remove("active");
+        document.getElementById("btnModeLista").classList.remove("active");
+        document.getElementById("btnModeRespaldo").classList.remove("active");
+
+        if (modo === 'vivo') document.getElementById("btnModeVivo").classList.add("active");
+        if (modo === 'lista') document.getElementById("btnModeLista").classList.add("active");
+        if (modo === 'respaldo') document.getElementById("btnModeRespaldo").classList.add("active");
+    }
+
+    function extraerID(texto) {
+        var clean = texto.trim();
+        if (clean.indexOf("v=") !== -1) {
+            clean = clean.split("v=")[1].split("&")[0];
+        } else if (clean.indexOf("youtu.be/") !== -1) {
+            clean = clean.split("youtu.be/")[1].split("?")[0];
+        }
+        return clean;
+    }
+
+    function generarJSON() {
+        var rawList = document.getElementById("videoList").value.split("\n");
+        var arrayIDs = [];
+        for (var i = 0; i < rawList.length; i++) {
+            var id = extraerID(rawList[i]);
+            if (id.length > 0) arrayIDs.push(id);
+        }
+
+        var config = {
+            modo: modoActual,
+            vivo_id: extraerID(document.getElementById("liveId").value),
+            respaldo_id: extraerID(document.getElementById("backupId").value),
+            aleatorio: document.getElementById("chkRandom").checked,
+            lista_videos: arrayIDs
+        };
+
+        document.getElementById("jsonOutput").textContent = JSON.stringify(config, null, 2);
+    }
+</script>
+</body>
+</html>
