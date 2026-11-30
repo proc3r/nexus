@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pulso Nouménico</title>
+    <title>Pulso Nouménico · Widget</title>
     <style>
         :root {
             --bg-deep: #05070e;
             --panel-bg: rgba(11, 16, 30, 0.88);
-            --card-bg: rgba(18, 25, 46, 0.85);
+            --card-bg: rgba(18, 25, 46, 0.84);
             --border-subtle: rgba(255, 204, 0, 0.24);
             --gold: #ffcc00;
             --text-main: #f1f5f9;
@@ -23,17 +23,13 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.25;
         }
 
         body {
-            background-color: var(--bg-deep);
+            background-color: transparent;
             color: var(--text-main);
-            min-height: 100vh;
-            padding: 10px;
-            background-image:
-                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
-                radial-gradient(circle at 80% 30%, rgba(168, 85, 247, 0.14), transparent 45%),
-                linear-gradient(160deg, #04060c 0%, #090e1d 100%);
+            padding: 4px;
         }
 
         .widget-shell {
@@ -42,86 +38,86 @@
             margin: 0 auto;
             background: var(--panel-bg);
             border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 12px;
+            border-radius: 12px;
+            padding: 8px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 6px;
         }
 
         .hero-day-box {
-            border-radius: 11px;
-            padding: 14px 16px;
+            border-radius: 9px;
+            padding: 10px 12px;
             border: 1px solid var(--day-color);
             background-color: var(--day-color);
             background-image:
                 var(--hero-bg-image),
-                linear-gradient(135deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.55));
+                linear-gradient(135deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.52));
             background-size: cover;
             background-position: center;
-            box-shadow: 0 6px 24px var(--day-glow);
+            box-shadow: 0 4px 16px var(--day-glow);
         }
 
         .hero-day-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
+            gap: 6px;
         }
 
         .hero-kicker {
-            font-size: 0.7rem;
+            font-size: 0.64rem;
             text-transform: uppercase;
-            letter-spacing: 1.4px;
+            letter-spacing: 1.2px;
             font-weight: 700;
             color: rgba(255, 255, 255, 0.9);
         }
 
         .hero-archetype {
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            padding: 2px 9px;
+            padding: 2px 8px;
             border-radius: 999px;
             background: rgba(0, 0, 0, 0.35);
             color: #ffffff;
+            white-space: nowrap;
         }
 
         .hero-day-name {
-            font-size: 1.65rem;
+            font-size: 1.45rem;
             font-weight: 800;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             color: #ffffff;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-            margin-top: 4px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            margin-top: 2px;
         }
 
         .noumenic-info-box {
             background: var(--card-bg);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
-            padding: 11px 13px;
+            border-radius: 8px;
+            padding: 8px 10px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 5px;
         }
 
         .info-row-main {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .month-day-val {
-            font-size: 1rem;
+            font-size: 0.92rem;
             font-weight: 700;
             color: #ffffff;
         }
 
         .week-year-val {
-            font-size: 0.9rem;
+            font-size: 0.84rem;
             font-weight: 600;
             color: var(--gold);
         }
@@ -130,11 +126,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            padding-top: 8px;
+            padding-top: 5px;
             border-top: 1px solid rgba(255, 255, 255, 0.07);
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
         }
 
@@ -146,22 +142,22 @@
             background: var(--card-bg);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-left: 3px solid var(--day-color);
-            border-radius: 10px;
-            padding: 11px 13px;
+            border-radius: 8px;
+            padding: 8px 10px;
         }
 
         .propitious-title {
-            font-size: 0.72rem;
+            font-size: 0.65rem;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
+            letter-spacing: 1px;
             color: var(--gold);
             font-weight: 700;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
         }
 
         .propitious-text {
-            font-size: 0.9rem;
-            line-height: 1.45;
+            font-size: 0.82rem;
+            line-height: 1.32;
             color: #e2e8f0;
         }
 
@@ -169,63 +165,53 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            padding: 8px 12px;
-            border-radius: 9px;
-            background: rgba(8, 12, 22, 0.78);
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: rgba(8, 12, 22, 0.82);
             border: 1px solid rgba(255, 255, 255, 0.06);
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
         }
 
         .gregorian-date {
             color: #cbd5e1;
             font-weight: 600;
-            text-transform: capitalize;
+            white-space: nowrap;
         }
 
         .mini-controls {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
+            flex-shrink: 0;
         }
 
         .mini-controls input[type="date"] {
             background: #0d1322;
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: #e2e8f0;
-            padding: 3px 6px;
+            padding: 2px 5px;
             border-radius: 5px;
-            font-size: 0.76rem;
+            font-size: 0.72rem;
+            line-height: 1.2;
         }
 
         .mini-controls button {
             background: rgba(255, 204, 0, 0.15);
             border: 1px solid rgba(255, 204, 0, 0.4);
             color: var(--gold);
-            padding: 3px 8px;
+            padding: 2px 7px;
             border-radius: 5px;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 700;
             cursor: pointer;
-        }
-
-        .debug-error {
-            display: none;
-            font-size: 0.78rem;
-            color: #fca5a5;
-            background: rgba(127, 29, 29, 0.45);
-            border: 1px solid rgba(248, 113, 113, 0.4);
-            border-radius: 8px;
-            padding: 8px 10px;
+            line-height: 1.2;
         }
     </style>
 </head>
 <body>
     <div class="widget-shell">
-        <div class="debug-error" id="debugError"></div>
-
         <div class="hero-day-box" id="heroDayBox">
             <div class="hero-day-top">
                 <span class="hero-kicker">Día Nouménico</span>
@@ -241,7 +227,7 @@
             </div>
             <div class="info-row-split">
                 <span>Total de días: <strong id="valTotalDays">5448</strong></span>
-                <span>Trayectoria del ciclo: <strong id="valTrajectory">59.66%</strong></span>
+                <span>Trayectoria: <strong id="valTrajectory">59.66%</strong></span>
             </div>
         </div>
 
@@ -251,7 +237,7 @@
         </div>
 
         <div class="gregorian-footer">
-            <span class="gregorian-date" id="valGregorian">lunes 30 de noviembre</span>
+            <span class="gregorian-date" id="valGregorian">Lunes 30 nov</span>
             <div class="mini-controls">
                 <input type="date" id="inputDate" aria-label="Fecha">
                 <button type="button" id="btnToday">Hoy</button>
@@ -261,18 +247,6 @@
 
     <script>
         (function () {
-            function showError(msg) {
-                var box = document.getElementById("debugError");
-                if (box) {
-                    box.style.display = "block";
-                    box.textContent = "Error de ejecución: " + msg;
-                }
-            }
-
-            window.onerror = function (message, source, lineno) {
-                showError(message + " (línea " + lineno + ")");
-            };
-
             var MESES = [
                 { nombre: "ARIES", dias: 28 },
                 { nombre: "TAURO", dias: 28 },
@@ -342,109 +316,105 @@
                 }
             ];
 
-            var DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-            var MESES_GREGORIANOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+            var DIAS_SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+            var MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
             function esBisiesto(year) {
                 return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
             }
 
-            function formatearDiaMesGregoriano(dateObj) {
-                return DIAS_SEMANA[dateObj.getDay()] + " " + dateObj.getDate() + " de " + MESES_GREGORIANOS[dateObj.getMonth()];
+            function formatearDiaMesCorto(dateObj) {
+                return DIAS_SEMANA[dateObj.getDay()] + " " + dateObj.getDate() + " " + MESES_CORTOS[dateObj.getMonth()];
             }
 
             function calcularCalendario(fechaSeleccionada) {
-                try {
-                    var fechaInicio = new Date(2012, 0, 1);
-                    var fechaFin = new Date(2036, 11, 31);
-                    var objetivo = new Date(fechaSeleccionada.getFullYear(), fechaSeleccionada.getMonth(), fechaSeleccionada.getDate());
+                var fechaInicio = new Date(2012, 0, 1);
+                var fechaFin = new Date(2036, 11, 31);
+                var objetivo = new Date(fechaSeleccionada.getFullYear(), fechaSeleccionada.getMonth(), fechaSeleccionada.getDate());
 
-                    var msPorDia = 1000 * 60 * 60 * 24;
-                    var diffMs = objetivo.getTime() - fechaInicio.getTime();
-                    var diasTotales = Math.round(diffMs / msPorDia) + 1;
+                var msPorDia = 1000 * 60 * 60 * 24;
+                var diffMs = objetivo.getTime() - fechaInicio.getTime();
+                var diasTotales = Math.round(diffMs / msPorDia) + 1;
 
-                    var totalMsCiclo = fechaFin.getTime() - fechaInicio.getTime();
-                    var porcentaje = Math.min(Math.max((diffMs / totalMsCiclo) * 100, 0), 100);
+                var totalMsCiclo = fechaFin.getTime() - fechaInicio.getTime();
+                var porcentaje = Math.min(Math.max((diffMs / totalMsCiclo) * 100, 0), 100);
 
-                    var yearActual = objetivo.getFullYear();
-                    var inicioAnoActual = new Date(yearActual, 0, 1);
-                    var diaAnual = Math.round((objetivo.getTime() - inicioAnoActual.getTime()) / msPorDia) + 1;
-                    var anoNoumenico = yearActual - 2012;
+                var yearActual = objetivo.getFullYear();
+                var inicioAnoActual = new Date(yearActual, 0, 1);
+                var diaAnual = Math.round((objetivo.getTime() - inicioAnoActual.getTime()) / msPorDia) + 1;
+                var anoNoumenico = yearActual - 2012;
 
-                    var acumDias = 0;
-                    var mesNombre = "";
-                    var diaMensual = 0;
-                    var esDiaAvatarico = false;
-                    var nombreAvatarico = "";
-                    var propicioAvatarico = "";
+                var acumDias = 0;
+                var mesNombre = "";
+                var diaMensual = 0;
+                var esDiaAvatarico = false;
+                var nombreAvatarico = "";
+                var propicioAvatarico = "";
 
-                    var bisiestoCurrent = esBisiesto(yearActual);
+                var bisiestoCurrent = esBisiesto(yearActual);
 
-                    for (var i = 0; i < MESES.length; i++) {
-                        var m = MESES[i];
-                        var duracionMes = m.dias;
-                        if (m.nombre === "OFIUCO" && !bisiestoCurrent) {
-                            duracionMes = 14;
+                for (var i = 0; i < MESES.length; i++) {
+                    var m = MESES[i];
+                    var duracionMes = m.dias;
+                    if (m.nombre === "OFIUCO" && !bisiestoCurrent) {
+                        duracionMes = 14;
+                    }
+
+                    if (diaAnual <= acumDias + duracionMes) {
+                        mesNombre = m.nombre;
+                        diaMensual = diaAnual - acumDias;
+
+                        if (m.nombre === "ORIÓN" && diaMensual === 15) {
+                            esDiaAvatarico = true;
+                            nombreAvatarico = "DÍA CERO";
+                            propicioAvatarico = "Hacer balance a mitad de año, observar en silencio y reiniciar el pulso sin ataduras a la semana regular.";
+                        } else if (m.nombre === "OFIUCO" && diaMensual === 15 && bisiestoCurrent) {
+                            esDiaAvatarico = true;
+                            nombreAvatarico = "DÍA TRIPLE CERO";
+                            propicioAvatarico = "Cerrar el ciclo bisiesto, sintetizar aprendizajes y preparar la transición evolutiva.";
                         }
-
-                        if (diaAnual <= acumDias + duracionMes) {
-                            mesNombre = m.nombre;
-                            diaMensual = diaAnual - acumDias;
-
-                            if (m.nombre === "ORIÓN" && diaMensual === 15) {
-                                esDiaAvatarico = true;
-                                nombreAvatarico = "DÍA CERO";
-                                propicioAvatarico = "Hacer balance a mitad de año, observar en silencio y reiniciar el pulso sin ataduras a la semana regular.";
-                            } else if (m.nombre === "OFIUCO" && diaMensual === 15 && bisiestoCurrent) {
-                                esDiaAvatarico = true;
-                                nombreAvatarico = "DÍA TRIPLE CERO";
-                                propicioAvatarico = "Cerrar el ciclo bisiesto, sintetizar aprendizajes y preparar la transición evolutiva.";
-                            }
-                            break;
-                        }
-                        acumDias += duracionMes;
+                        break;
                     }
-
-                    var nSemana = Math.min(Math.ceil(diaAnual / 7), 52);
-
-                    var colorActivo = "#059669";
-                    var glowActivo = "rgba(5, 150, 105, 0.35)";
-
-                    if (esDiaAvatarico) {
-                        colorActivo = "#16a34a";
-                        glowActivo = "rgba(22, 163, 74, 0.36)";
-                        document.getElementById("heroArchetype").textContent = "AVATAR · FUERA DE SEMANA";
-                        document.getElementById("heroDayName").textContent = nombreAvatarico;
-                        document.getElementById("valPropitious").textContent = propicioAvatarico;
-                    } else {
-                        var idxJornada = ((diaAnual - 1) % 7 + 7) % 7;
-                        var jInfo = JORNADAS[idxJornada];
-                        colorActivo = jInfo.color;
-                        glowActivo = jInfo.glow;
-                        document.getElementById("heroArchetype").textContent = jInfo.arquetipo;
-                        document.getElementById("heroDayName").textContent = jInfo.nombre;
-                        document.getElementById("valPropitious").textContent = jInfo.propicio;
-                    }
-
-                    var heroBox = document.getElementById("heroDayBox");
-                    var propBox = document.querySelector(".propitious-box");
-                    if (heroBox) {
-                        heroBox.style.backgroundColor = colorActivo;
-                        heroBox.style.borderColor = colorActivo;
-                        heroBox.style.boxShadow = "0 6px 24px " + glowActivo;
-                    }
-                    if (propBox) {
-                        propBox.style.borderLeftColor = colorActivo;
-                    }
-
-                    document.getElementById("valMonthDay").textContent = mesNombre + " · Día " + diaMensual;
-                    document.getElementById("valWeekYear").textContent = "Semana " + nSemana + " · Año " + anoNoumenico;
-                    document.getElementById("valTotalDays").textContent = diasTotales;
-                    document.getElementById("valTrajectory").textContent = porcentaje.toFixed(2) + "%";
-                    document.getElementById("valGregorian").textContent = formatearDiaMesGregoriano(objetivo);
-                } catch (err) {
-                    showError(err && err.message ? err.message : String(err));
+                    acumDias += duracionMes;
                 }
+
+                var nSemana = Math.min(Math.ceil(diaAnual / 7), 52);
+
+                var colorActivo = "#059669";
+                var glowActivo = "rgba(5, 150, 105, 0.35)";
+
+                if (esDiaAvatarico) {
+                    colorActivo = "#16a34a";
+                    glowActivo = "rgba(22, 163, 74, 0.36)";
+                    document.getElementById("heroArchetype").textContent = "AVATAR · FUERA DE SEMANA";
+                    document.getElementById("heroDayName").textContent = nombreAvatarico;
+                    document.getElementById("valPropitious").textContent = propicioAvatarico;
+                } else {
+                    var idxJornada = ((diaMensual - 1) % 7 + 7) % 7;
+                    var jInfo = JORNADAS[idxJornada];
+                    colorActivo = jInfo.color;
+                    glowActivo = jInfo.glow;
+                    document.getElementById("heroArchetype").textContent = jInfo.arquetipo;
+                    document.getElementById("heroDayName").textContent = jInfo.nombre;
+                    document.getElementById("valPropitious").textContent = jInfo.propicio;
+                }
+
+                var heroBox = document.getElementById("heroDayBox");
+                var propBox = document.querySelector(".propitious-box");
+                if (heroBox) {
+                    heroBox.style.backgroundColor = colorActivo;
+                    heroBox.style.borderColor = colorActivo;
+                    heroBox.style.boxShadow = "0 4px 16px " + glowActivo;
+                }
+                if (propBox) {
+                    propBox.style.borderLeftColor = colorActivo;
+                }
+
+                document.getElementById("valMonthDay").textContent = mesNombre + " · Día " + diaMensual;
+                document.getElementById("valWeekYear").textContent = "Semana " + nSemana + " · Año " + anoNoumenico;
+                document.getElementById("valTotalDays").textContent = diasTotales;
+                document.getElementById("valTrajectory").textContent = porcentaje.toFixed(2) + "%";
+                document.getElementById("valGregorian").textContent = formatearDiaMesCorto(objetivo);
             }
 
             function pad2(n) {
