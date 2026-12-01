@@ -56,7 +56,7 @@
         }
 
         .admin-shell {
-            max-width: 940px;
+            max-width: 960px;
             margin: 0 auto;
             background: var(--panel-bg);
             border: 1px solid var(--accent-border);
@@ -93,6 +93,21 @@
             background: rgba(6, 9, 17, 0.9);
             border: 1px solid var(--accent-border);
             color: #e2e8f0;
+        }
+
+        .notice-bar {
+            display: none;
+            font-size: 0.78rem;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            background: rgba(127, 29, 29, 0.35);
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            color: #fecaca;
+        }
+
+        .notice-bar.visible {
+            display: block;
         }
 
         .mode-selector {
@@ -211,15 +226,14 @@
             margin-bottom: 10px;
         }
 
-        .inline-2 {
+        .inline-3 {
             display: grid;
-            grid-template-columns: 1fr 140px;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            align-items: end;
         }
 
-        @media (max-width: 600px) {
-            .inline-2 {
+        @media (max-width: 640px) {
+            .inline-3 {
                 grid-template-columns: 1fr;
             }
         }
@@ -293,30 +307,39 @@
             display: block;
         }
 
-        .add-row {
+        .add-segment-grid {
             display: grid;
-            grid-template-columns: 1fr 170px 110px auto;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .slot-row {
-            display: grid;
-            grid-template-columns: 125px 105px 1fr 120px 1fr auto;
+            grid-template-columns: 1.4fr 1fr 110px 110px 110px auto;
             gap: 8px;
             margin-bottom: 10px;
             align-items: center;
         }
 
-        @media (max-width: 820px) {
-            .add-row, .slot-row {
+        .promo-add-row {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .slot-row {
+            display: grid;
+            grid-template-columns: 120px 100px 1.2fr 100px 100px 1fr auto;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 860px) {
+            .add-segment-grid, .promo-add-row, .slot-row {
                 grid-template-columns: 1fr;
             }
         }
 
         .video-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
             gap: 10px;
             margin-top: 10px;
         }
@@ -390,7 +413,7 @@
     <div class="top-bar">
         <div>
             <h1>PROC3R · BASE DE OPERACIONES</h1>
-            <p class="sub">Pega enlaces completos de YouTube, busca puntos de inicio y arma la programación</p>
+            <p class="sub">Fragmentos de emisiones largas (inicio/fin), anti-duplicados por tramo y cortes con institucionales</p>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span class="sync-status" id="syncStatus">Iniciando...</span>
@@ -398,34 +421,37 @@
         </div>
     </div>
 
+    <div class="notice-bar" id="noticeBar"></div>
+
     <!-- MONITOR SUPERIOR TIPO EDITOR -->
     <div class="section">
-        <div class="section-title">Monitor / Editor de Video y Punto de Inicio</div>
+        <div class="section-title">Monitor / Editor de Tramos (Inicio y Fin)</div>
         <div class="editor-top-grid">
             <div class="monitor-frame-wrap">
                 <iframe id="editorIframe" src="https://www.youtube.com/embed/_9zmtz_lKUk?start=12052" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
             </div>
             <div>
                 <div class="field">
-                    <label for="editorUrlInput">Enlace o ID del video en inspección (acepta ?t= o &t=):</label>
+                    <label for="editorUrlInput">Enlace o ID del video (acepta ?t= o &t=):</label>
                     <input type="text" id="editorUrlInput" value="https://www.youtube.com/live/_9zmtz_lKUk?si=Xp3JFXdWLDkhT1T4&t=12052">
                 </div>
-                <div class="inline-2">
+                <div class="inline-3">
                     <div class="field" style="margin-bottom:0;">
-                        <label for="editorStartSec">Segundo de inicio (0 si no tiene):</label>
-                        <input type="number" id="editorStartSec" min="0" value="12052">
+                        <label for="editorStartHms">Inicio (HH:MM:SS o seg):</label>
+                        <input type="text" id="editorStartHms" value="03:20:52" placeholder="03:40:00">
                     </div>
                     <div class="field" style="margin-bottom:0;">
-                        <label for="editorHmsInput">O tiempo (HH:MM:SS):</label>
-                        <input type="text" id="editorHmsInput" placeholder="03:20:52">
+                        <label for="editorEndHms">Fin tramo (HH:MM:SS o 0):</label>
+                        <input type="text" id="editorEndHms" value="03:55:00" placeholder="03:55:00">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="editorStartSecCalc">Inicio en seg:</label>
+                        <input type="number" id="editorStartSecCalc" min="0" value="12052">
                     </div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
                     <button type="button" class="btn-pill" id="btnLoadEditorPreview">Cargar en monitor</button>
-                    <button type="button" class="btn-pill" id="btnApplyStartToTarget">Aplicar inicio al campo activo</button>
-                </div>
-                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;" id="editorTargetHint">
-                    Destino actual del editor: EN VIVO
+                    <button type="button" class="btn-pill" id="btnSendRangeToNewRef">Pasar tramo a lista</button>
                 </div>
             </div>
         </div>
@@ -449,12 +475,12 @@
                         <label for="liveInput">Enlace o ID del Vivo:</label>
                         <input type="text" id="liveInput" value="https://www.youtube.com/live/_9zmtz_lKUk?si=Xp3JFXdWLDkhT1T4&t=12052">
                     </div>
-                    <div class="inline-2">
+                    <div class="inline-3">
                         <div class="field" style="margin-bottom:0;">
-                            <label for="liveStartSec">Inicio (segundos):</label>
+                            <label for="liveStartSec">Inicio (seg):</label>
                             <input type="number" id="liveStartSec" min="0" value="12052">
                         </div>
-                        <button type="button" class="btn-pill" id="btnInspectLive">Ver en monitor</button>
+                        <button type="button" class="btn-pill" id="btnInspectLive" style="align-self:end;">Ver en monitor</button>
                     </div>
                 </div>
             </div>
@@ -466,26 +492,58 @@
         <div class="section">
             <div class="section-title">Programación del Canal</div>
             <div class="sub-tabs">
-                <button type="button" class="btn-pill active" id="tabRefList" data-subtab="ref">Lista de Referencia</button>
+                <button type="button" class="btn-pill active" id="tabRefList" data-subtab="ref">Lista de Referencia y Tramos</button>
+                <button type="button" class="btn-pill" id="tabPromos" data-subtab="promos">Institucionales / Propagandas</button>
                 <button type="button" class="btn-pill" id="tabScheduleGrid" data-subtab="grid">Grilla Horaria y Transición (2 min)</button>
             </div>
 
-            <!-- SUBPESTAÑA A: LISTA DE REFERENCIA -->
+            <!-- SUBPESTAÑA A: LISTA DE REFERENCIA CON INICIO Y FIN -->
             <div class="sub-panel active" id="subpanelRef">
-                <div class="add-row">
-                    <input type="text" id="newRefInput" placeholder="Pegar enlace completo o ID de YouTube (captura t= solo)">
-                    <input type="text" id="newRefTitle" placeholder="Nombre del programa (opcional)">
-                    <input type="number" id="newRefStart" min="0" value="0" placeholder="Inicio (seg)">
-                    <button type="button" class="btn-pill" id="btnAddRef">Agregar</button>
+                <div class="add-segment-grid">
+                    <input type="text" id="newRefInput" placeholder="Enlace o ID del video (ej. emisión de 11h)">
+                    <input type="text" id="newRefTitle" placeholder="Tema o conversación">
+                    <input type="text" id="newRefStart" value="00:00:00" placeholder="Inicio (HH:MM:SS)">
+                    <input type="text" id="newRefEnd" value="00:00:00" placeholder="Fin (0 = hasta fin)">
+                    <select id="newRefScope" aria-label="Alcance del tramo">
+                        <option value="completo">Completo / Referencia</option>
+                        <option value="fragmento">Fragmento horario</option>
+                    </select>
+                    <button type="button" class="btn-pill" id="btnAddRef">Agregar tramo</button>
                 </div>
                 <label style="display:flex; gap:8px; align-items:center; cursor:pointer; color:#e2e8f0; margin-bottom:8px;">
                     <input type="checkbox" id="chkRandom" checked>
-                    <span>Reproducir lista de referencia de forma aleatoria</span>
+                    <span>Reproducir segmentos/videos de forma aleatoria</span>
                 </label>
                 <div class="video-cards" id="refCardsContainer"></div>
             </div>
 
-            <!-- SUBPESTAÑA B: GRILLA HORARIA + TRANSICIÓN 2 MIN -->
+            <!-- SUBPESTAÑA B: INSTITUCIONALES / PROPAGANDAS Y RETORNO CON RECONEXIÓN -->
+            <div class="sub-panel" id="subpanelPromos">
+                <div class="promo-add-row">
+                    <input type="text" id="newPromoInput" placeholder="Enlace o ID de institucional o propaganda">
+                    <input type="text" id="newPromoTitle" placeholder="Nombre del institucional / promo">
+                    <button type="button" class="btn-pill" id="btnAddPromo">Agregar promo</button>
+                </div>
+
+                <div class="inline-3" style="margin-bottom:10px;">
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="promoIntervalMin">Cada cuántos min cortar con promo (0 = solo al terminar video):</label>
+                        <input type="number" id="promoIntervalMin" min="0" value="25">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="reconnectBackSec">Segundos antes para reconectar al volver:</label>
+                        <input type="number" id="reconnectBackSec" min="0" max="60" value="5">
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label for="promoScheduleTime">Hora fija extra de tanda (opcional HH:MM):</label>
+                        <input type="time" id="promoScheduleTime">
+                    </div>
+                </div>
+
+                <div class="video-cards" id="promoCardsContainer"></div>
+            </div>
+
+            <!-- SUBPESTAÑA C: GRILLA HORARIA + TRANSICIÓN 2 MIN -->
             <div class="sub-panel" id="subpanelGrid">
                 <div class="preview-box" style="margin-bottom:12px;">
                     <img class="thumb-img" id="transitionThumb" src="https://i.ytimg.com/vi/Fy4HoKHmA64/hqdefault.jpg" alt="Miniatura transición">
@@ -494,13 +552,13 @@
                             <label for="transitionInput">Enlace o ID del Video de Transición (2 min antes con contador):</label>
                             <input type="text" id="transitionInput" value="Fy4HoKHmA64">
                         </div>
-                        <div class="inline-2">
+                        <div class="inline-3">
                             <div class="field" style="margin-bottom:0;">
                                 <label for="transitionStartSec">Inicio transición (seg):</label>
                                 <input type="number" id="transitionStartSec" min="0" value="0">
                             </div>
-                            <div class="field" style="margin-bottom:0;">
-                                <label for="nextShowPrefix">Texto previo:</label>
+                            <div class="field" style="margin-bottom:0; grid-column: span 2;">
+                                <label for="nextShowPrefix">Texto previo al próximo bloque:</label>
                                 <input type="text" id="nextShowPrefix" value="A CONTINUACIÓN:">
                             </div>
                         </div>
@@ -520,9 +578,10 @@
                     </select>
                     <input type="time" id="slotTime" value="20:00" aria-label="Hora">
                     <input type="text" id="slotVideoInput" placeholder="Enlace o ID del programa">
-                    <input type="number" id="slotStartSec" min="0" value="0" placeholder="Inicio (seg)">
+                    <input type="text" id="slotStartHms" value="00:00:00" placeholder="Inicio">
+                    <input type="text" id="slotEndHms" value="00:00:00" placeholder="Fin (0=fin)">
                     <input type="text" id="slotLabel" placeholder="Título de lo que vendrá">
-                    <button type="button" class="btn-pill" id="btnAddSlot">Fijar horario</button>
+                    <button type="button" class="btn-pill" id="btnAddSlot">Fijar</button>
                 </div>
 
                 <div class="slot-list" id="slotListContainer"></div>
@@ -541,12 +600,12 @@
                         <label for="backupInput">Enlace o ID del Video de Respaldo:</label>
                         <input type="text" id="backupInput" value="Fy4HoKHmA64">
                     </div>
-                    <div class="inline-2">
+                    <div class="inline-3">
                         <div class="field" style="margin-bottom:0;">
-                            <label for="backupStartSec">Inicio (segundos):</label>
+                            <label for="backupStartSec">Inicio (seg):</label>
                             <input type="number" id="backupStartSec" min="0" value="0">
                         </div>
-                        <button type="button" class="btn-pill" id="btnInspectBackup">Ver en monitor</button>
+                        <button type="button" class="btn-pill" id="btnInspectBackup" style="align-self:end;">Ver en monitor</button>
                     </div>
                 </div>
             </div>
@@ -571,8 +630,17 @@
 (function () {
     var modoActual = "vivo";
     var listaRef = [];
+    var listaPromos = [];
     var bloquesGrilla = [];
-    var activeStartFieldId = "liveStartSec";
+
+    function showNotice(msg) {
+        var bar = document.getElementById("noticeBar");
+        bar.textContent = msg;
+        bar.classList.add("visible");
+        setTimeout(function () {
+            bar.classList.remove("visible");
+        }, 4200);
+    }
 
     function parseYoutubeInput(rawText) {
         var str = String(rawText || "").trim();
@@ -609,13 +677,16 @@
         };
     }
 
-    function hmsToSeconds(hms) {
-        var parts = String(hms || "").trim().split(":").map(function (p) { return parseInt(p, 10); });
-        if (parts.some(isNaN)) return null;
+    function timeToSeconds(val) {
+        if (typeof val === "number") return Math.max(0, Math.floor(val));
+        var str = String(val || "").trim();
+        if (!str || str === "0") return 0;
+        if (/^\d+$/.test(str)) return parseInt(str, 10) || 0;
+        var parts = str.split(":").map(function (p) { return parseInt(p, 10); });
+        if (parts.some(isNaN)) return 0;
         if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
         if (parts.length === 2) return (parts[0] * 60) + parts[1];
-        if (parts.length === 1) return parts[0];
-        return null;
+        return 0;
     }
 
     function secondsToHms(sec) {
@@ -626,23 +697,21 @@
         return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m) + ":" + (rem < 10 ? "0" + rem : rem);
     }
 
-    function loadInEditor(rawOrId, startSec, targetLabel, targetStartInputId) {
+    function segmentKey(videoId, inicioSeg, finSeg) {
+        return String(videoId || "").trim() + "|" + (parseInt(inicioSeg, 10) || 0) + "|" + (parseInt(finSeg, 10) || 0);
+    }
+
+    function loadInEditor(rawOrId, startSec, endSec) {
         var parsed = parseYoutubeInput(rawOrId);
         var vid = parsed.id || "_9zmtz_lKUk";
-        var sec = (typeof startSec === "number" && !isNaN(startSec)) ? Math.max(0, startSec) : parsed.start;
+        var s = (typeof startSec === "number" && !isNaN(startSec)) ? Math.max(0, startSec) : parsed.start;
+        var e = (typeof endSec === "number" && !isNaN(endSec)) ? Math.max(0, endSec) : 0;
 
         document.getElementById("editorUrlInput").value = rawOrId || vid;
-        document.getElementById("editorStartSec").value = sec;
-        document.getElementById("editorHmsInput").value = secondsToHms(sec);
-
-        if (targetStartInputId) {
-            activeStartFieldId = targetStartInputId;
-        }
-        if (targetLabel) {
-            document.getElementById("editorTargetHint").textContent = "Destino actual del editor: " + targetLabel;
-        }
-
-        document.getElementById("editorIframe").src = "https://www.youtube.com/embed/" + vid + "?start=" + sec + "&rel=0";
+        document.getElementById("editorStartHms").value = secondsToHms(s);
+        document.getElementById("editorEndHms").value = e > 0 ? secondsToHms(e) : "00:00:00";
+        document.getElementById("editorStartSecCalc").value = s;
+        document.getElementById("editorIframe").src = "https://www.youtube.com/embed/" + vid + "?start=" + s + "&rel=0";
     }
 
     function actualizarMiniaturasPrincipales() {
@@ -676,10 +745,10 @@
 
         if (modo === "vivo") {
             var lp = parseYoutubeInput(document.getElementById("liveInput").value);
-            loadInEditor(lp.id, parseInt(document.getElementById("liveStartSec").value, 10) || lp.start, "EN VIVO", "liveStartSec");
+            loadInEditor(lp.id, parseInt(document.getElementById("liveStartSec").value, 10) || lp.start, 0);
         } else if (modo === "respaldo") {
             var bp = parseYoutubeInput(document.getElementById("backupInput").value);
-            loadInEditor(bp.id, parseInt(document.getElementById("backupStartSec").value, 10) || bp.start, "VIDEO RESPALDO", "backupStartSec");
+            loadInEditor(bp.id, parseInt(document.getElementById("backupStartSec").value, 10) || bp.start, 0);
         }
 
         generarJSON();
@@ -691,6 +760,7 @@
             subBtns[i].classList.toggle("active", subBtns[i].getAttribute("data-subtab") === sub);
         }
         document.getElementById("subpanelRef").classList.toggle("active", sub === "ref");
+        document.getElementById("subpanelPromos").classList.toggle("active", sub === "promos");
         document.getElementById("subpanelGrid").classList.toggle("active", sub === "grid");
     }
 
@@ -699,13 +769,19 @@
         cont.innerHTML = "";
 
         if (listaRef.length === 0) {
-            cont.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">No hay videos en la lista de referencia todavía.</div>';
+            cont.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">No hay segmentos ni videos cargados todavía.</div>';
             return;
         }
 
         for (var i = 0; i < listaRef.length; i++) {
             (function (idx) {
                 var item = listaRef[idx];
+                var ini = parseInt(item.inicio_seg, 10) || 0;
+                var fin = parseInt(item.fin_seg, 10) || 0;
+                var rangoTxt = fin > ini
+                    ? (secondsToHms(ini) + " a " + secondsToHms(fin))
+                    : ("Desde " + secondsToHms(ini) + " (hasta final)");
+
                 var card = document.createElement("div");
                 card.className = "video-card";
 
@@ -716,12 +792,12 @@
                 var title = document.createElement("div");
                 title.style.fontSize = "0.78rem";
                 title.style.fontWeight = "700";
-                title.textContent = (idx + 1) + ". " + (item.titulo || "Video del canal");
+                title.textContent = (idx + 1) + ". " + (item.titulo || "Emisión / Conversación");
 
                 var meta = document.createElement("div");
-                meta.style.fontSize = "0.72rem";
+                meta.style.fontSize = "0.71rem";
                 meta.style.color = "#94a3b8";
-                meta.textContent = "Inicio: " + (item.inicio_seg || 0) + "s (" + secondsToHms(item.inicio_seg || 0) + ")";
+                meta.textContent = rangoTxt;
 
                 var actions = document.createElement("div");
                 actions.style.display = "flex";
@@ -731,9 +807,9 @@
                 var btnInspect = document.createElement("button");
                 btnInspect.type = "button";
                 btnInspect.className = "btn-mini";
-                btnInspect.textContent = "Ver";
+                btnInspect.textContent = "Ver tramo";
                 btnInspect.onclick = function () {
-                    loadInEditor(item.id, item.inicio_seg || 0, "Lista #" + (idx + 1), null);
+                    loadInEditor(item.id, ini, fin);
                 };
 
                 var btnUp = document.createElement("button");
@@ -788,6 +864,48 @@
         }
     }
 
+    function renderPromoCards() {
+        var cont = document.getElementById("promoCardsContainer");
+        cont.innerHTML = "";
+
+        if (listaPromos.length === 0) {
+            cont.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">Sin institucionales ni propagandas cargadas todavía.</div>';
+            return;
+        }
+
+        for (var i = 0; i < listaPromos.length; i++) {
+            (function (idx) {
+                var p = listaPromos[idx];
+                var card = document.createElement("div");
+                card.className = "video-card";
+
+                var img = document.createElement("img");
+                img.src = "https://i.ytimg.com/vi/" + p.id + "/hqdefault.jpg";
+                img.alt = p.id;
+
+                var title = document.createElement("div");
+                title.style.fontSize = "0.78rem";
+                title.style.fontWeight = "700";
+                title.textContent = (idx + 1) + ". " + (p.titulo || "Institucional / Promo");
+
+                var btnDel = document.createElement("button");
+                btnDel.type = "button";
+                btnDel.className = "btn-mini";
+                btnDel.textContent = "Quitar";
+                btnDel.onclick = function () {
+                    listaPromos.splice(idx, 1);
+                    renderPromoCards();
+                    generarJSON();
+                };
+
+                card.appendChild(img);
+                card.appendChild(title);
+                card.appendChild(btnDel);
+                cont.appendChild(card);
+            })(i);
+        }
+    }
+
     function renderSlots() {
         var cont = document.getElementById("slotListContainer");
         cont.innerHTML = "";
@@ -800,6 +918,10 @@
         for (var i = 0; i < bloquesGrilla.length; i++) {
             (function (idx) {
                 var b = bloquesGrilla[idx];
+                var ini = parseInt(b.inicio_seg, 10) || 0;
+                var fin = parseInt(b.fin_seg, 10) || 0;
+                var tramoInfo = fin > ini ? (" · Tramo: " + secondsToHms(ini) + " a " + secondsToHms(fin)) : (" · Desde " + secondsToHms(ini));
+
                 var row = document.createElement("div");
                 row.className = "slot-item";
 
@@ -808,7 +930,7 @@
                 thumb.alt = b.titulo || b.video_id;
 
                 var info = document.createElement("div");
-                info.innerHTML = "<strong>" + String(b.dia || "todos").toUpperCase() + " · " + (b.hora || "00:00") + "</strong> — " + (b.titulo || "Programa") + "<br><span style='font-size:0.74rem; color:#94a3b8;'>Inicio: " + (b.inicio_seg || 0) + "s (" + secondsToHms(b.inicio_seg || 0) + ")</span>";
+                info.innerHTML = "<strong>" + String(b.dia || "todos").toUpperCase() + " · " + (b.hora || "00:00") + "</strong> — " + (b.titulo || "Programa") + "<br><span style='font-size:0.74rem; color:#94a3b8;'>" + tramoInfo + "</span>";
 
                 var btnDel = document.createElement("button");
                 btnDel.type = "button";
@@ -847,6 +969,12 @@
             aleatorio: document.getElementById("chkRandom").checked,
             lista_videos: idsPlanos,
             lista_referencia: listaRef.slice(),
+            institucionales_promos: {
+                videos: listaPromos.slice(),
+                intervalo_minutos: Math.max(0, parseInt(document.getElementById("promoIntervalMin").value, 10) || 0),
+                segundos_reconexion_atras: Math.max(0, parseInt(document.getElementById("reconnectBackSec").value, 10) || 0),
+                hora_fija_extra: document.getElementById("promoScheduleTime").value || ""
+            },
             transicion: {
                 segundos_previos: 120,
                 video_id: trP.id,
@@ -877,6 +1005,13 @@
 
         document.getElementById("chkRandom").checked = cfg.aleatorio !== undefined ? Boolean(cfg.aleatorio) : true;
 
+        if (cfg.institucionales_promos) {
+            listaPromos = Array.isArray(cfg.institucionales_promos.videos) ? cfg.institucionales_promos.videos.slice() : [];
+            document.getElementById("promoIntervalMin").value = cfg.institucionales_promos.intervalo_minutos !== undefined ? cfg.institucionales_promos.intervalo_minutos : 25;
+            document.getElementById("reconnectBackSec").value = cfg.institucionales_promos.segundos_reconexion_atras !== undefined ? cfg.institucionales_promos.segundos_reconexion_atras : 5;
+            document.getElementById("promoScheduleTime").value = cfg.institucionales_promos.hora_fija_extra || "";
+        }
+
         if (cfg.transicion) {
             document.getElementById("transitionInput").value = cfg.transicion.video_id || "Fy4HoKHmA64";
             document.getElementById("transitionStartSec").value = cfg.transicion.inicio_seg || 0;
@@ -889,13 +1024,15 @@
                 return {
                     id: p.id,
                     titulo: x.titulo || "",
-                    inicio_seg: x.inicio_seg !== undefined ? (parseInt(x.inicio_seg, 10) || 0) : p.start
+                    inicio_seg: x.inicio_seg !== undefined ? (parseInt(x.inicio_seg, 10) || 0) : p.start,
+                    fin_seg: x.fin_seg !== undefined ? (parseInt(x.fin_seg, 10) || 0) : 0,
+                    alcance: x.alcance || "completo"
                 };
             }).filter(function (x) { return Boolean(x.id); });
         } else if (Array.isArray(cfg.lista_videos)) {
             listaRef = cfg.lista_videos.map(function (v) {
                 var p = parseYoutubeInput(v);
-                return { id: p.id, titulo: "", inicio_seg: p.start };
+                return { id: p.id, titulo: "", inicio_seg: p.start, fin_seg: 0, alcance: "completo" };
             }).filter(function (x) { return Boolean(x.id); });
         } else {
             listaRef = [];
@@ -905,6 +1042,7 @@
 
         actualizarMiniaturasPrincipales();
         renderRefCards();
+        renderPromoCards();
         renderSlots();
         setMode(cfg.modo || "vivo");
     }
@@ -935,44 +1073,37 @@
             });
     }
 
-    // Eventos del editor superior
-    document.getElementById("editorUrlInput").addEventListener("change", function () {
-        var p = parseYoutubeInput(this.value);
-        document.getElementById("editorStartSec").value = p.start;
-        document.getElementById("editorHmsInput").value = secondsToHms(p.start);
+    // Sincronizar tiempos del monitor
+    document.getElementById("editorStartHms").addEventListener("change", function () {
+        var s = timeToSeconds(this.value);
+        document.getElementById("editorStartSecCalc").value = s;
+        this.value = secondsToHms(s);
     });
 
-    document.getElementById("editorStartSec").addEventListener("input", function () {
+    document.getElementById("editorStartSecCalc").addEventListener("input", function () {
         var s = Math.max(0, parseInt(this.value, 10) || 0);
-        document.getElementById("editorHmsInput").value = secondsToHms(s);
-    });
-
-    document.getElementById("editorHmsInput").addEventListener("change", function () {
-        var s = hmsToSeconds(this.value);
-        if (s !== null) {
-            document.getElementById("editorStartSec").value = s;
-        }
+        document.getElementById("editorStartHms").value = secondsToHms(s);
     });
 
     document.getElementById("btnLoadEditorPreview").addEventListener("click", function () {
-        loadInEditor(
-            document.getElementById("editorUrlInput").value,
-            parseInt(document.getElementById("editorStartSec").value, 10) || 0,
-            null,
-            null
-        );
+        var s = timeToSeconds(document.getElementById("editorStartHms").value);
+        var e = timeToSeconds(document.getElementById("editorEndHms").value);
+        document.getElementById("editorStartSecCalc").value = s;
+        loadInEditor(document.getElementById("editorUrlInput").value, s, e);
     });
 
-    document.getElementById("btnApplyStartToTarget").addEventListener("click", function () {
-        var sec = Math.max(0, parseInt(document.getElementById("editorStartSec").value, 10) || 0);
-        var targetEl = document.getElementById(activeStartFieldId);
-        if (targetEl) {
-            targetEl.value = sec;
-            generarJSON();
-        }
+    document.getElementById("btnSendRangeToNewRef").addEventListener("click", function () {
+        var raw = document.getElementById("editorUrlInput").value;
+        var s = timeToSeconds(document.getElementById("editorStartHms").value);
+        var e = timeToSeconds(document.getElementById("editorEndHms").value);
+        document.getElementById("newRefInput").value = raw;
+        document.getElementById("newRefStart").value = secondsToHms(s);
+        document.getElementById("newRefEnd").value = e > 0 ? secondsToHms(e) : "00:00:00";
+        setMode("lista");
+        setSubtab("ref");
     });
 
-    // Botones de modo
+    // Modos y subpestañas
     var modeBtns = document.querySelectorAll(".mode-selector .btn-pill");
     for (var i = 0; i < modeBtns.length; i++) {
         modeBtns[i].addEventListener("click", function () {
@@ -980,7 +1111,6 @@
         });
     }
 
-    // Subpestañas
     var subBtns = document.querySelectorAll(".sub-tabs .btn-pill");
     for (var j = 0; j < subBtns.length; j++) {
         subBtns[j].addEventListener("click", function () {
@@ -988,87 +1118,75 @@
         });
     }
 
-    // Vivo y respaldo
-    document.getElementById("liveInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) {
-            document.getElementById("liveStartSec").value = p.start;
-        }
-        actualizarMiniaturasPrincipales();
-        generarJSON();
-    });
-
-    document.getElementById("backupInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) {
-            document.getElementById("backupStartSec").value = p.start;
-        }
-        actualizarMiniaturasPrincipales();
-        generarJSON();
-    });
-
-    document.getElementById("transitionInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) {
-            document.getElementById("transitionStartSec").value = p.start;
-        }
-        actualizarMiniaturasPrincipales();
-        generarJSON();
-    });
-
-    document.getElementById("btnInspectLive").addEventListener("click", function () {
-        var p = parseYoutubeInput(document.getElementById("liveInput").value);
-        loadInEditor(p.id, parseInt(document.getElementById("liveStartSec").value, 10) || 0, "EN VIVO", "liveStartSec");
-    });
-
-    document.getElementById("btnInspectBackup").addEventListener("click", function () {
-        var p = parseYoutubeInput(document.getElementById("backupInput").value);
-        loadInEditor(p.id, parseInt(document.getElementById("backupStartSec").value, 10) || 0, "VIDEO RESPALDO", "backupStartSec");
-    });
-
-    // Agregar a lista de referencia
-    document.getElementById("newRefInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) {
-            document.getElementById("newRefStart").value = p.start;
-        }
-    });
-
+    // Agregar tramo a lista de referencia (bloqueando duplicado exacto de video + inicio + fin)
     document.getElementById("btnAddRef").addEventListener("click", function () {
         var raw = document.getElementById("newRefInput").value;
         var p = parseYoutubeInput(raw);
         var tit = document.getElementById("newRefTitle").value.trim();
-        var manualSec = parseInt(document.getElementById("newRefStart").value, 10);
-        var inicio = !isNaN(manualSec) && manualSec > 0 ? manualSec : p.start;
+        var ini = timeToSeconds(document.getElementById("newRefStart").value) || p.start || 0;
+        var fin = timeToSeconds(document.getElementById("newRefEnd").value) || 0;
+        var alcance = document.getElementById("newRefScope").value;
 
-        if (p.id) {
-            listaRef.push({
-                id: p.id,
-                titulo: tit,
-                inicio_seg: Math.max(0, inicio || 0)
-            });
-            document.getElementById("newRefInput").value = "";
-            document.getElementById("newRefTitle").value = "";
-            document.getElementById("newRefStart").value = "0";
-            renderRefCards();
-            generarJSON();
+        if (!p.id) return;
+
+        var claveNueva = segmentKey(p.id, ini, fin);
+        var yaExiste = listaRef.some(function (item) {
+            return segmentKey(item.id, item.inicio_seg, item.fin_seg) === claveNueva;
+        });
+
+        if (yaExiste) {
+            showNotice("Ese mismo video con exactamente ese inicio y fin ya está en la lista.");
+            return;
         }
+
+        listaRef.push({
+            id: p.id,
+            titulo: tit,
+            inicio_seg: ini,
+            fin_seg: fin,
+            alcance: alcance
+        });
+
+        document.getElementById("newRefInput").value = "";
+        document.getElementById("newRefTitle").value = "";
+        document.getElementById("newRefStart").value = "00:00:00";
+        document.getElementById("newRefEnd").value = "00:00:00";
+        renderRefCards();
+        generarJSON();
     });
 
-    // Agregar a grilla horaria
-    document.getElementById("slotVideoInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) {
-            document.getElementById("slotStartSec").value = p.start;
+    // Agregar institucional / propaganda
+    document.getElementById("btnAddPromo").addEventListener("click", function () {
+        var raw = document.getElementById("newPromoInput").value;
+        var p = parseYoutubeInput(raw);
+        var tit = document.getElementById("newPromoTitle").value.trim();
+        if (!p.id) return;
+
+        var existePromo = listaPromos.some(function (item) {
+            return item.id === p.id;
+        });
+        if (existePromo) {
+            showNotice("Ese video institucional o propaganda ya figura en la lista de promos.");
+            return;
         }
+
+        listaPromos.push({
+            id: p.id,
+            titulo: tit || "Institucional / Promo"
+        });
+        document.getElementById("newPromoInput").value = "";
+        document.getElementById("newPromoTitle").value = "";
+        renderPromoCards();
+        generarJSON();
     });
 
+    // Agregar bloque a grilla horaria
     document.getElementById("btnAddSlot").addEventListener("click", function () {
         var dia = document.getElementById("slotDay").value;
         var hora = document.getElementById("slotTime").value;
         var p = parseYoutubeInput(document.getElementById("slotVideoInput").value);
-        var manualSec = parseInt(document.getElementById("slotStartSec").value, 10);
-        var inicio = !isNaN(manualSec) && manualSec > 0 ? manualSec : p.start;
+        var ini = timeToSeconds(document.getElementById("slotStartHms").value) || p.start || 0;
+        var fin = timeToSeconds(document.getElementById("slotEndHms").value) || 0;
         var label = document.getElementById("slotLabel").value.trim();
 
         if (hora && p.id) {
@@ -1076,18 +1194,51 @@
                 dia: dia,
                 hora: hora,
                 video_id: p.id,
-                inicio_seg: Math.max(0, inicio || 0),
+                inicio_seg: ini,
+                fin_seg: fin,
                 titulo: label || "Programa"
             });
             document.getElementById("slotVideoInput").value = "";
-            document.getElementById("slotStartSec").value = "0";
+            document.getElementById("slotStartHms").value = "00:00:00";
+            document.getElementById("slotEndHms").value = "00:00:00";
             document.getElementById("slotLabel").value = "";
             renderSlots();
             generarJSON();
         }
     });
 
-    ["liveStartSec", "backupStartSec", "transitionStartSec", "nextShowPrefix", "chkRandom"].forEach(function (id) {
+    document.getElementById("liveInput").addEventListener("input", function () {
+        var p = parseYoutubeInput(this.value);
+        if (p.start > 0) document.getElementById("liveStartSec").value = p.start;
+        actualizarMiniaturasPrincipales();
+        generarJSON();
+    });
+
+    document.getElementById("backupInput").addEventListener("input", function () {
+        var p = parseYoutubeInput(this.value);
+        if (p.start > 0) document.getElementById("backupStartSec").value = p.start;
+        actualizarMiniaturasPrincipales();
+        generarJSON();
+    });
+
+    document.getElementById("transitionInput").addEventListener("input", function () {
+        var p = parseYoutubeInput(this.value);
+        if (p.start > 0) document.getElementById("transitionStartSec").value = p.start;
+        actualizarMiniaturasPrincipales();
+        generarJSON();
+    });
+
+    document.getElementById("btnInspectLive").addEventListener("click", function () {
+        var p = parseYoutubeInput(document.getElementById("liveInput").value);
+        loadInEditor(p.id, parseInt(document.getElementById("liveStartSec").value, 10) || 0, 0);
+    });
+
+    document.getElementById("btnInspectBackup").addEventListener("click", function () {
+        var p = parseYoutubeInput(document.getElementById("backupInput").value);
+        loadInEditor(p.id, parseInt(document.getElementById("backupStartSec").value, 10) || 0, 0);
+    });
+
+    ["liveStartSec", "backupStartSec", "transitionStartSec", "nextShowPrefix", "chkRandom", "promoIntervalMin", "reconnectBackSec", "promoScheduleTime"].forEach(function (id) {
         document.getElementById(id).addEventListener("input", generarJSON);
         document.getElementById(id).addEventListener("change", generarJSON);
     });
