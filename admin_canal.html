@@ -56,7 +56,7 @@
         }
 
         .admin-shell {
-            max-width: 960px;
+            max-width: 1040px;
             margin: 0 auto;
             background: var(--panel-bg);
             border: 1px solid var(--accent-border);
@@ -191,14 +191,29 @@
             margin-bottom: 10px;
         }
 
+        /* Fila superior: Monitor/Editor a la izquierda y Monitor En Vivo actual arriba a la derecha */
+        .top-monitors-row {
+            display: grid;
+            grid-template-columns: 1.35fr 0.85fr;
+            gap: 12px;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 860px) {
+            .top-monitors-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .editor-top-grid {
             display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 14px;
+            grid-template-columns: 270px 1fr;
+            gap: 12px;
             align-items: start;
         }
 
-        @media (max-width: 760px) {
+        @media (max-width: 680px) {
             .editor-top-grid {
                 grid-template-columns: 1fr;
             }
@@ -423,37 +438,50 @@
 
     <div class="notice-bar" id="noticeBar"></div>
 
-    <!-- MONITOR SUPERIOR TIPO EDITOR -->
-    <div class="section">
-        <div class="section-title">Monitor / Editor de Tramos (Inicio y Fin)</div>
-        <div class="editor-top-grid">
-            <div class="monitor-frame-wrap">
-                <iframe id="editorIframe" src="https://www.youtube.com/embed/_9zmtz_lKUk?start=12052" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <!-- FILA SUPERIOR: EDITOR DE TRAMOS + MONITOR EN VIVO ACTUAL ARRIBA A LA DERECHA -->
+    <div class="top-monitors-row">
+        <div class="section" style="margin-bottom:0;">
+            <div class="section-title">Monitor / Editor de Tramos (Inicio y Fin)</div>
+            <div class="editor-top-grid">
+                <div class="monitor-frame-wrap">
+                    <iframe id="editorIframe" src="https://www.youtube.com/embed/_9zmtz_lKUk?start=12052&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div>
+                    <div class="field">
+                        <label for="editorUrlInput">Enlace o ID del video (acepta ?t= o &t=):</label>
+                        <input type="text" id="editorUrlInput" value="https://www.youtube.com/live/_9zmtz_lKUk?si=Xp3JFXdWLDkhT1T4&t=12052">
+                    </div>
+                    <div class="inline-3">
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="editorStartHms">Inicio (HH:MM:SS o seg):</label>
+                            <input type="text" id="editorStartHms" value="03:20:52" placeholder="03:40:00">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="editorEndHms">Fin tramo (HH:MM:SS o 0):</label>
+                            <input type="text" id="editorEndHms" value="03:55:00" placeholder="03:55:00">
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="editorStartSecCalc">Inicio en seg:</label>
+                            <input type="number" id="editorStartSecCalc" min="0" value="12052">
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                        <button type="button" class="btn-pill" id="btnLoadEditorPreview">Cargar en monitor</button>
+                        <button type="button" class="btn-pill" id="btnSendRangeToNewRef">Pasar tramo a lista</button>
+                    </div>
+                </div>
             </div>
-            <div>
-                <div class="field">
-                    <label for="editorUrlInput">Enlace o ID del video (acepta ?t= o &t=):</label>
-                    <input type="text" id="editorUrlInput" value="https://www.youtube.com/live/_9zmtz_lKUk?si=Xp3JFXdWLDkhT1T4&t=12052">
-                </div>
-                <div class="inline-3">
-                    <div class="field" style="margin-bottom:0;">
-                        <label for="editorStartHms">Inicio (HH:MM:SS o seg):</label>
-                        <input type="text" id="editorStartHms" value="03:20:52" placeholder="03:40:00">
-                    </div>
-                    <div class="field" style="margin-bottom:0;">
-                        <label for="editorEndHms">Fin tramo (HH:MM:SS o 0):</label>
-                        <input type="text" id="editorEndHms" value="03:55:00" placeholder="03:55:00">
-                    </div>
-                    <div class="field" style="margin-bottom:0;">
-                        <label for="editorStartSecCalc">Inicio en seg:</label>
-                        <input type="number" id="editorStartSecCalc" min="0" value="12052">
-                    </div>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-                    <button type="button" class="btn-pill" id="btnLoadEditorPreview">Cargar en monitor</button>
-                    <button type="button" class="btn-pill" id="btnSendRangeToNewRef">Pasar tramo a lista</button>
-                </div>
+        </div>
+
+        <div class="section" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <span class="section-title" style="margin-bottom:0;">Monitor · Señal en Vivo Actual</span>
+                <button type="button" class="btn-mini" id="btnRefreshLiveTop">Refrescar vivo</button>
             </div>
+            <div class="monitor-frame-wrap" style="margin-bottom:8px;">
+                <iframe id="liveNowIframe" src="https://www.youtube.com/embed/_9zmtz_lKUk?start=12052&autoplay=1&mute=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="sub" id="liveNowCaption" style="margin-top:0;">En vivo: _9zmtz_lKUk · Inicio: 12052s</div>
         </div>
     </div>
 
@@ -633,17 +661,33 @@
     var listaPromos = [];
     var bloquesGrilla = [];
 
+    function hasClass(el, cls) {
+        return (" " + el.className + " ").indexOf(" " + cls + " ") !== -1;
+    }
+
+    function setClassState(el, cls, active) {
+        if (!el) return;
+        var current = (" " + el.className + " ").replace(/\s+/g, " ");
+        if (active) {
+            if (current.indexOf(" " + cls + " ") === -1) {
+                el.className = (current + " " + cls).replace(/^\s+|\s+$/g, "");
+            }
+        } else {
+            el.className = current.replace(" " + cls + " ", " ").replace(/^\s+|\s+$/g, "");
+        }
+    }
+
     function showNotice(msg) {
         var bar = document.getElementById("noticeBar");
-        bar.textContent = msg;
-        bar.classList.add("visible");
+        bar.innerHTML = msg;
+        setClassState(bar, "visible", true);
         setTimeout(function () {
-            bar.classList.remove("visible");
+            setClassState(bar, "visible", false);
         }, 4200);
     }
 
     function parseYoutubeInput(rawText) {
-        var str = String(rawText || "").trim();
+        var str = String(rawText || "").replace(/^\s+|\s+$/g, "");
         var id = "";
         var startSec = 0;
 
@@ -672,18 +716,24 @@
         }
 
         return {
-            id: id.trim(),
+            id: id.replace(/^\s+|\s+$/g, ""),
             start: Math.max(0, startSec)
         };
     }
 
     function timeToSeconds(val) {
         if (typeof val === "number") return Math.max(0, Math.floor(val));
-        var str = String(val || "").trim();
+        var str = String(val || "").replace(/^\s+|\s+$/g, "");
         if (!str || str === "0") return 0;
         if (/^\d+$/.test(str)) return parseInt(str, 10) || 0;
-        var parts = str.split(":").map(function (p) { return parseInt(p, 10); });
-        if (parts.some(isNaN)) return 0;
+        var rawParts = str.split(":");
+        var parts = [];
+        for (var i = 0; i < rawParts.length; i++) {
+            parts.push(parseInt(rawParts[i], 10));
+        }
+        for (var j = 0; j < parts.length; j++) {
+            if (isNaN(parts[j])) return 0;
+        }
         if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
         if (parts.length === 2) return (parts[0] * 60) + parts[1];
         return 0;
@@ -698,7 +748,7 @@
     }
 
     function segmentKey(videoId, inicioSeg, finSeg) {
-        return String(videoId || "").trim() + "|" + (parseInt(inicioSeg, 10) || 0) + "|" + (parseInt(finSeg, 10) || 0);
+        return String(videoId || "").replace(/^\s+|\s+$/g, "") + "|" + (parseInt(inicioSeg, 10) || 0) + "|" + (parseInt(finSeg, 10) || 0);
     }
 
     function loadInEditor(rawOrId, startSec, endSec) {
@@ -712,6 +762,18 @@
         document.getElementById("editorEndHms").value = e > 0 ? secondsToHms(e) : "00:00:00";
         document.getElementById("editorStartSecCalc").value = s;
         document.getElementById("editorIframe").src = "https://www.youtube.com/embed/" + vid + "?start=" + s + "&rel=0";
+    }
+
+    function refreshLiveNowMonitor() {
+        var lp = parseYoutubeInput(document.getElementById("liveInput").value);
+        var vid = lp.id || "_9zmtz_lKUk";
+        var secVal = parseInt(document.getElementById("liveStartSec").value, 10);
+        var sec = (!isNaN(secVal) && secVal >= 0) ? secVal : lp.start;
+
+        document.getElementById("liveNowIframe").src =
+            "https://www.youtube.com/embed/" + vid + "?start=" + sec + "&autoplay=1&mute=1&rel=0";
+        document.getElementById("liveNowCaption").innerHTML =
+            "En vivo: " + vid + " · Inicio: " + sec + "s";
     }
 
     function actualizarMiniaturasPrincipales() {
@@ -736,12 +798,12 @@
 
         var modeBtns = document.querySelectorAll(".mode-selector .btn-pill");
         for (var i = 0; i < modeBtns.length; i++) {
-            modeBtns[i].classList.toggle("active", modeBtns[i].getAttribute("data-mode") === modo);
+            setClassState(modeBtns[i], "active", modeBtns[i].getAttribute("data-mode") === modo);
         }
 
-        document.getElementById("viewVivo").classList.toggle("active", modo === "vivo");
-        document.getElementById("viewLista").classList.toggle("active", modo === "lista");
-        document.getElementById("viewRespaldo").classList.toggle("active", modo === "respaldo");
+        setClassState(document.getElementById("viewVivo"), "active", modo === "vivo");
+        setClassState(document.getElementById("viewLista"), "active", modo === "lista");
+        setClassState(document.getElementById("viewRespaldo"), "active", modo === "respaldo");
 
         if (modo === "vivo") {
             var lp = parseYoutubeInput(document.getElementById("liveInput").value);
@@ -757,11 +819,11 @@
     function setSubtab(sub) {
         var subBtns = document.querySelectorAll(".sub-tabs .btn-pill");
         for (var i = 0; i < subBtns.length; i++) {
-            subBtns[i].classList.toggle("active", subBtns[i].getAttribute("data-subtab") === sub);
+            setClassState(subBtns[i], "active", subBtns[i].getAttribute("data-subtab") === sub);
         }
-        document.getElementById("subpanelRef").classList.toggle("active", sub === "ref");
-        document.getElementById("subpanelPromos").classList.toggle("active", sub === "promos");
-        document.getElementById("subpanelGrid").classList.toggle("active", sub === "grid");
+        setClassState(document.getElementById("subpanelRef"), "active", sub === "ref");
+        setClassState(document.getElementById("subpanelPromos"), "active", sub === "promos");
+        setClassState(document.getElementById("subpanelGrid"), "active", sub === "grid");
     }
 
     function renderRefCards() {
@@ -792,12 +854,12 @@
                 var title = document.createElement("div");
                 title.style.fontSize = "0.78rem";
                 title.style.fontWeight = "700";
-                title.textContent = (idx + 1) + ". " + (item.titulo || "Emisión / Conversación");
+                title.innerHTML = (idx + 1) + ". " + (item.titulo || "Emisión / Conversación");
 
                 var meta = document.createElement("div");
                 meta.style.fontSize = "0.71rem";
                 meta.style.color = "#94a3b8";
-                meta.textContent = rangoTxt;
+                meta.innerHTML = rangoTxt;
 
                 var actions = document.createElement("div");
                 actions.style.display = "flex";
@@ -807,7 +869,7 @@
                 var btnInspect = document.createElement("button");
                 btnInspect.type = "button";
                 btnInspect.className = "btn-mini";
-                btnInspect.textContent = "Ver tramo";
+                btnInspect.innerHTML = "Ver tramo";
                 btnInspect.onclick = function () {
                     loadInEditor(item.id, ini, fin);
                 };
@@ -815,7 +877,7 @@
                 var btnUp = document.createElement("button");
                 btnUp.type = "button";
                 btnUp.className = "btn-mini";
-                btnUp.textContent = "↑";
+                btnUp.innerHTML = "↑";
                 btnUp.onclick = function () {
                     if (idx > 0) {
                         var tmp = listaRef[idx - 1];
@@ -829,7 +891,7 @@
                 var btnDown = document.createElement("button");
                 btnDown.type = "button";
                 btnDown.className = "btn-mini";
-                btnDown.textContent = "↓";
+                btnDown.innerHTML = "↓";
                 btnDown.onclick = function () {
                     if (idx < listaRef.length - 1) {
                         var tmp = listaRef[idx + 1];
@@ -843,7 +905,7 @@
                 var btnDel = document.createElement("button");
                 btnDel.type = "button";
                 btnDel.className = "btn-mini";
-                btnDel.textContent = "Quitar";
+                btnDel.innerHTML = "Quitar";
                 btnDel.onclick = function () {
                     listaRef.splice(idx, 1);
                     renderRefCards();
@@ -869,29 +931,29 @@
         cont.innerHTML = "";
 
         if (listaPromos.length === 0) {
-            cont.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">Sin institucionales ni propagandas cargadas todavía.</div>';
+            cont.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">No hay institucionales o propagandas cargadas.</div>';
             return;
         }
 
         for (var i = 0; i < listaPromos.length; i++) {
             (function (idx) {
-                var p = listaPromos[idx];
+                var item = listaPromos[idx];
                 var card = document.createElement("div");
                 card.className = "video-card";
 
                 var img = document.createElement("img");
-                img.src = "https://i.ytimg.com/vi/" + p.id + "/hqdefault.jpg";
-                img.alt = p.id;
+                img.src = "https://i.ytimg.com/vi/" + item.id + "/hqdefault.jpg";
+                img.alt = item.id;
 
                 var title = document.createElement("div");
                 title.style.fontSize = "0.78rem";
                 title.style.fontWeight = "700";
-                title.textContent = (idx + 1) + ". " + (p.titulo || "Institucional / Promo");
+                title.innerHTML = (idx + 1) + ". " + (item.titulo || item.id);
 
                 var btnDel = document.createElement("button");
                 btnDel.type = "button";
                 btnDel.className = "btn-mini";
-                btnDel.textContent = "Quitar";
+                btnDel.innerHTML = "Quitar";
                 btnDel.onclick = function () {
                     listaPromos.splice(idx, 1);
                     renderPromoCards();
@@ -911,31 +973,30 @@
         cont.innerHTML = "";
 
         if (bloquesGrilla.length === 0) {
-            cont.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">No hay bloques horarios cargados. Se usará la lista de referencia.</div>';
+            cont.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">No hay bloques horarios fijos. Se reproducirá la lista de referencia.</div>';
             return;
         }
 
         for (var i = 0; i < bloquesGrilla.length; i++) {
             (function (idx) {
                 var b = bloquesGrilla[idx];
-                var ini = parseInt(b.inicio_seg, 10) || 0;
-                var fin = parseInt(b.fin_seg, 10) || 0;
-                var tramoInfo = fin > ini ? (" · Tramo: " + secondsToHms(ini) + " a " + secondsToHms(fin)) : (" · Desde " + secondsToHms(ini));
-
                 var row = document.createElement("div");
                 row.className = "slot-item";
 
                 var thumb = document.createElement("img");
                 thumb.src = "https://i.ytimg.com/vi/" + b.video_id + "/hqdefault.jpg";
-                thumb.alt = b.titulo || b.video_id;
+                thumb.alt = b.video_id;
 
                 var info = document.createElement("div");
-                info.innerHTML = "<strong>" + String(b.dia || "todos").toUpperCase() + " · " + (b.hora || "00:00") + "</strong> — " + (b.titulo || "Programa") + "<br><span style='font-size:0.74rem; color:#94a3b8;'>" + tramoInfo + "</span>";
+                var iniTxt = secondsToHms(b.inicio_seg || 0);
+                var finTxt = (b.fin_seg && b.fin_seg > 0) ? secondsToHms(b.fin_seg) : "fin";
+                info.innerHTML = "<strong>" + String(b.dia || "todos").toUpperCase() + " · " + (b.hora || "00:00") + "</strong> — " + (b.titulo || b.video_id) +
+                    "<br><span style='font-size:0.74rem; color:#94a3b8;'>Tramo: " + iniTxt + " a " + finTxt + "</span>";
 
                 var btnDel = document.createElement("button");
                 btnDel.type = "button";
                 btnDel.className = "btn-mini";
-                btnDel.textContent = "Eliminar";
+                btnDel.innerHTML = "Eliminar";
                 btnDel.onclick = function () {
                     bloquesGrilla.splice(idx, 1);
                     renderSlots();
@@ -955,9 +1016,9 @@
         var backP = parseYoutubeInput(document.getElementById("backupInput").value);
         var trP = parseYoutubeInput(document.getElementById("transitionInput").value);
 
-        var idsPlanos = [];
+        var idsSolo = [];
         for (var i = 0; i < listaRef.length; i++) {
-            idsPlanos.push(listaRef[i].id);
+            idsSolo.push(listaRef[i].id);
         }
 
         return {
@@ -967,49 +1028,46 @@
             respaldo_id: backP.id,
             respaldo_inicio_seg: parseInt(document.getElementById("backupStartSec").value, 10) || 0,
             aleatorio: document.getElementById("chkRandom").checked,
-            lista_videos: idsPlanos,
-            lista_referencia: listaRef.slice(),
-            institucionales_promos: {
-                videos: listaPromos.slice(),
-                intervalo_minutos: Math.max(0, parseInt(document.getElementById("promoIntervalMin").value, 10) || 0),
-                segundos_reconexion_atras: Math.max(0, parseInt(document.getElementById("reconnectBackSec").value, 10) || 0),
-                hora_fija_extra: document.getElementById("promoScheduleTime").value || ""
+            lista_videos: idsSolo,
+            lista_referencia: listaRef.slice(0),
+            institucionales: {
+                videos: listaPromos.slice(0),
+                intervalo_min: parseInt(document.getElementById("promoIntervalMin").value, 10) || 0,
+                reconectar_antes_seg: parseInt(document.getElementById("reconnectBackSec").value, 10) || 0,
+                hora_fija: document.getElementById("promoScheduleTime").value || ""
             },
             transicion: {
                 segundos_previos: 120,
                 video_id: trP.id,
-                inicio_seg: parseInt(document.getElementById("transitionStartSec").value, 10) || 0,
-                prefijo_texto: document.getElementById("nextShowPrefix").value.trim()
+                inicio_seg: parseInt(document.getElementById("transitionStartSec").value, 10) || trP.start || 0,
+                prefijo_texto: document.getElementById("nextShowPrefix").value.replace(/^\s+|\s+$/g, "")
             },
-            grilla_horaria: bloquesGrilla.slice()
+            grilla_horaria: bloquesGrilla.slice(0)
         };
     }
 
     function generarJSON() {
+        actualizarMiniaturasPrincipales();
         var cfg = construirConfig();
-        document.getElementById("jsonOutput").textContent = JSON.stringify(cfg, null, 2);
+        document.getElementById("jsonOutput").innerHTML = JSON.stringify(cfg, null, 2);
+        return cfg;
     }
 
-    function aplicarConfig(cfg) {
+    function aplicarConfigDesdeObjeto(cfg) {
         if (!cfg) return;
-
-        var liveVal = cfg.vivo_id || "_9zmtz_lKUk";
-        var liveStart = cfg.vivo_inicio_seg !== undefined ? cfg.vivo_inicio_seg : 12052;
-        document.getElementById("liveInput").value = liveVal;
-        document.getElementById("liveStartSec").value = liveStart;
-
-        var backVal = cfg.respaldo_id || "Fy4HoKHmA64";
-        var backStart = cfg.respaldo_inicio_seg !== undefined ? cfg.respaldo_inicio_seg : 0;
-        document.getElementById("backupInput").value = backVal;
-        document.getElementById("backupStartSec").value = backStart;
-
+        document.getElementById("liveInput").value = cfg.vivo_id || "_9zmtz_lKUk";
+        document.getElementById("liveStartSec").value = cfg.vivo_inicio_seg !== undefined ? cfg.vivo_inicio_seg : 12052;
+        document.getElementById("backupInput").value = cfg.respaldo_id || "Fy4HoKHmA64";
+        document.getElementById("backupStartSec").value = cfg.respaldo_inicio_seg !== undefined ? cfg.respaldo_inicio_seg : 0;
         document.getElementById("chkRandom").checked = cfg.aleatorio !== undefined ? Boolean(cfg.aleatorio) : true;
 
-        if (cfg.institucionales_promos) {
-            listaPromos = Array.isArray(cfg.institucionales_promos.videos) ? cfg.institucionales_promos.videos.slice() : [];
-            document.getElementById("promoIntervalMin").value = cfg.institucionales_promos.intervalo_minutos !== undefined ? cfg.institucionales_promos.intervalo_minutos : 25;
-            document.getElementById("reconnectBackSec").value = cfg.institucionales_promos.segundos_reconexion_atras !== undefined ? cfg.institucionales_promos.segundos_reconexion_atras : 5;
-            document.getElementById("promoScheduleTime").value = cfg.institucionales_promos.hora_fija_extra || "";
+        if (cfg.institucionales) {
+            document.getElementById("promoIntervalMin").value = cfg.institucionales.intervalo_min !== undefined ? cfg.institucionales.intervalo_min : 25;
+            document.getElementById("reconnectBackSec").value = cfg.institucionales.reconectar_antes_seg !== undefined ? cfg.institucionales.reconectar_antes_seg : 5;
+            document.getElementById("promoScheduleTime").value = cfg.institucionales.hora_fija || "";
+            listaPromos = Array.isArray(cfg.institucionales.videos) ? cfg.institucionales.videos.slice(0) : [];
+        } else {
+            listaPromos = [];
         }
 
         if (cfg.transicion) {
@@ -1018,125 +1076,190 @@
             document.getElementById("nextShowPrefix").value = cfg.transicion.prefijo_texto || "A CONTINUACIÓN:";
         }
 
-        if (Array.isArray(cfg.lista_referencia) && cfg.lista_referencia.length > 0) {
-            listaRef = cfg.lista_referencia.map(function (x) {
+        if (Array.isArray(cfg.lista_referencia)) {
+            listaRef = [];
+            for (var i = 0; i < cfg.lista_referencia.length; i++) {
+                var x = cfg.lista_referencia[i];
                 var p = parseYoutubeInput(x.id || x);
-                return {
-                    id: p.id,
-                    titulo: x.titulo || "",
-                    inicio_seg: x.inicio_seg !== undefined ? (parseInt(x.inicio_seg, 10) || 0) : p.start,
-                    fin_seg: x.fin_seg !== undefined ? (parseInt(x.fin_seg, 10) || 0) : 0,
-                    alcance: x.alcance || "completo"
-                };
-            }).filter(function (x) { return Boolean(x.id); });
+                if (p.id) {
+                    listaRef.push({
+                        id: p.id,
+                        titulo: x.titulo || "",
+                        inicio_seg: x.inicio_seg !== undefined ? (parseInt(x.inicio_seg, 10) || 0) : p.start,
+                        fin_seg: x.fin_seg !== undefined ? (parseInt(x.fin_seg, 10) || 0) : 0,
+                        alcance: x.alcance || "completo"
+                    });
+                }
+            }
         } else if (Array.isArray(cfg.lista_videos)) {
-            listaRef = cfg.lista_videos.map(function (v) {
-                var p = parseYoutubeInput(v);
-                return { id: p.id, titulo: "", inicio_seg: p.start, fin_seg: 0, alcance: "completo" };
-            }).filter(function (x) { return Boolean(x.id); });
+            listaRef = [];
+            for (var j = 0; j < cfg.lista_videos.length; j++) {
+                var p2 = parseYoutubeInput(cfg.lista_videos[j]);
+                if (p2.id) {
+                    listaRef.push({
+                        id: p2.id,
+                        titulo: "",
+                        inicio_seg: p2.start,
+                        fin_seg: 0,
+                        alcance: "completo"
+                    });
+                }
+            }
         } else {
             listaRef = [];
         }
 
-        bloquesGrilla = Array.isArray(cfg.grilla_horaria) ? cfg.grilla_horaria.slice() : [];
+        bloquesGrilla = Array.isArray(cfg.grilla_horaria) ? cfg.grilla_horaria.slice(0) : [];
 
-        actualizarMiniaturasPrincipales();
         renderRefCards();
         renderPromoCards();
         renderSlots();
+        refreshLiveNowMonitor();
         setMode(cfg.modo || "vivo");
     }
 
-    function cargarJSON() {
-        var st = document.getElementById("syncStatus");
-        st.textContent = "Cargando configuración...";
-        fetch("canal_config.json?t=" + Date.now(), { cache: "no-store" })
-            .then(function (r) {
-                if (!r.ok) throw new Error("NO_JSON");
-                return r.json();
-            })
-            .then(function (data) {
-                aplicarConfig(data);
-                st.textContent = "Sincronizado con canal_config.json";
-            })
-            .catch(function () {
-                aplicarConfig({
-                    modo: "vivo",
-                    vivo_id: "_9zmtz_lKUk",
-                    vivo_inicio_seg: 12052,
-                    respaldo_id: "Fy4HoKHmA64",
-                    respaldo_inicio_seg: 0,
-                    aleatorio: true,
-                    lista_videos: []
-                });
-                st.textContent = "Base operativa cargada";
-            });
+    function cargarConfiguracionXHR() {
+        var statusEl = document.getElementById("syncStatus");
+        statusEl.innerHTML = "Leyendo canal_config.json...";
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "canal_config.json?t=" + (new Date().getTime()), true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        var parsed = JSON.parse(xhr.responseText);
+                        aplicarConfigDesdeObjeto(parsed);
+                        statusEl.innerHTML = "Sincronizado con canal_config.json";
+                    } catch (e) {
+                        statusEl.innerHTML = "JSON local no válido (usando base)";
+                        generarJSON();
+                    }
+                } else {
+                    statusEl.innerHTML = "Modo local directo (sin canal_config.json)";
+                    refreshLiveNowMonitor();
+                    generarJSON();
+                }
+            }
+        };
+        xhr.send(null);
     }
 
-    // Sincronizar tiempos del monitor
-    document.getElementById("editorStartHms").addEventListener("change", function () {
-        var s = timeToSeconds(this.value);
-        document.getElementById("editorStartSecCalc").value = s;
-        this.value = secondsToHms(s);
-    });
+    // Eventos de modos
+    var modeBtns = document.querySelectorAll(".mode-selector .btn-pill");
+    for (var m = 0; m < modeBtns.length; m++) {
+        modeBtns[m].onclick = function () {
+            setMode(this.getAttribute("data-mode"));
+        };
+    }
 
-    document.getElementById("editorStartSecCalc").addEventListener("input", function () {
-        var s = Math.max(0, parseInt(this.value, 10) || 0);
-        document.getElementById("editorStartHms").value = secondsToHms(s);
-    });
+    // Eventos de subpestañas
+    var subBtns = document.querySelectorAll(".sub-tabs .btn-pill");
+    for (var s = 0; s < subBtns.length; s++) {
+        subBtns[s].onclick = function () {
+            setSubtab(this.getAttribute("data-subtab"));
+        };
+    }
 
-    document.getElementById("btnLoadEditorPreview").addEventListener("click", function () {
-        var s = timeToSeconds(document.getElementById("editorStartHms").value);
-        var e = timeToSeconds(document.getElementById("editorEndHms").value);
-        document.getElementById("editorStartSecCalc").value = s;
-        loadInEditor(document.getElementById("editorUrlInput").value, s, e);
-    });
+    // Editor superior de tramos
+    document.getElementById("editorUrlInput").oninput = function () {
+        var p = parseYoutubeInput(this.value);
+        if (p.start > 0) {
+            document.getElementById("editorStartHms").value = secondsToHms(p.start);
+            document.getElementById("editorStartSecCalc").value = p.start;
+        }
+    };
 
-    document.getElementById("btnSendRangeToNewRef").addEventListener("click", function () {
+    document.getElementById("editorStartHms").onchange = function () {
+        var sec = timeToSeconds(this.value);
+        document.getElementById("editorStartSecCalc").value = sec;
+    };
+
+    document.getElementById("editorStartSecCalc").onchange = function () {
+        var sec = Math.max(0, parseInt(this.value, 10) || 0);
+        document.getElementById("editorStartHms").value = secondsToHms(sec);
+    };
+
+    document.getElementById("btnLoadEditorPreview").onclick = function () {
         var raw = document.getElementById("editorUrlInput").value;
-        var s = timeToSeconds(document.getElementById("editorStartHms").value);
-        var e = timeToSeconds(document.getElementById("editorEndHms").value);
-        document.getElementById("newRefInput").value = raw;
-        document.getElementById("newRefStart").value = secondsToHms(s);
-        document.getElementById("newRefEnd").value = e > 0 ? secondsToHms(e) : "00:00:00";
+        var p = parseYoutubeInput(raw);
+        var startInput = document.getElementById("editorStartHms").value;
+        var sec = timeToSeconds(startInput);
+        if (!sec && p.start > 0) sec = p.start;
+        var fin = timeToSeconds(document.getElementById("editorEndHms").value);
+        loadInEditor(raw, sec, fin);
+    };
+
+    document.getElementById("btnSendRangeToNewRef").onclick = function () {
+        var raw = document.getElementById("editorUrlInput").value;
+        var p = parseYoutubeInput(raw);
+        var ini = timeToSeconds(document.getElementById("editorStartHms").value) || p.start || 0;
+        var fin = timeToSeconds(document.getElementById("editorEndHms").value) || 0;
+        if (!p.id) {
+            showNotice("Ingresa un enlace o ID válido en el editor superior.");
+            return;
+        }
         setMode("lista");
         setSubtab("ref");
-    });
+        document.getElementById("newRefInput").value = p.id;
+        document.getElementById("newRefStart").value = secondsToHms(ini);
+        document.getElementById("newRefEnd").value = fin > 0 ? secondsToHms(fin) : "00:00:00";
+        document.getElementById("newRefScope").value = fin > ini ? "fragmento" : "completo";
+        showNotice("Tramo pasado a Lista de Referencia: " + secondsToHms(ini) + (fin > ini ? (" a " + secondsToHms(fin)) : " hasta final"));
+    };
 
-    // Modos y subpestañas
-    var modeBtns = document.querySelectorAll(".mode-selector .btn-pill");
-    for (var i = 0; i < modeBtns.length; i++) {
-        modeBtns[i].addEventListener("click", function () {
-            setMode(this.getAttribute("data-mode"));
-        });
-    }
+    // Vivo / Respaldo / Monitor Vivo superior derecho
+    document.getElementById("btnInspectLive").onclick = function () {
+        var lp = parseYoutubeInput(document.getElementById("liveInput").value);
+        var sec = parseInt(document.getElementById("liveStartSec").value, 10);
+        if (isNaN(sec)) sec = lp.start;
+        loadInEditor(lp.id, sec, 0);
+        refreshLiveNowMonitor();
+        actualizarMiniaturasPrincipales();
+    };
 
-    var subBtns = document.querySelectorAll(".sub-tabs .btn-pill");
-    for (var j = 0; j < subBtns.length; j++) {
-        subBtns[j].addEventListener("click", function () {
-            setSubtab(this.getAttribute("data-subtab"));
-        });
-    }
+    document.getElementById("btnRefreshLiveTop").onclick = function () {
+        refreshLiveNowMonitor();
+        actualizarMiniaturasPrincipales();
+    };
 
-    // Agregar tramo a lista de referencia (bloqueando duplicado exacto de video + inicio + fin)
-    document.getElementById("btnAddRef").addEventListener("click", function () {
+    document.getElementById("btnInspectBackup").onclick = function () {
+        var bp = parseYoutubeInput(document.getElementById("backupInput").value);
+        var sec = parseInt(document.getElementById("backupStartSec").value, 10);
+        if (isNaN(sec)) sec = bp.start;
+        loadInEditor(bp.id, sec, 0);
+        actualizarMiniaturasPrincipales();
+    };
+
+    document.getElementById("liveInput").oninput = function () {
+        var p = parseYoutubeInput(this.value);
+        if (p.start > 0) {
+            document.getElementById("liveStartSec").value = p.start;
+        }
+        actualizarMiniaturasPrincipales();
+    };
+    document.getElementById("backupInput").oninput = actualizarMiniaturasPrincipales;
+    document.getElementById("transitionInput").oninput = actualizarMiniaturasPrincipales;
+
+    // Agregar tramo a lista de referencia
+    document.getElementById("btnAddRef").onclick = function () {
         var raw = document.getElementById("newRefInput").value;
         var p = parseYoutubeInput(raw);
-        var tit = document.getElementById("newRefTitle").value.trim();
+        var tit = document.getElementById("newRefTitle").value.replace(/^\s+|\s+$/g, "");
         var ini = timeToSeconds(document.getElementById("newRefStart").value) || p.start || 0;
         var fin = timeToSeconds(document.getElementById("newRefEnd").value) || 0;
-        var alcance = document.getElementById("newRefScope").value;
+        var alc = document.getElementById("newRefScope").value;
 
-        if (!p.id) return;
-
-        var claveNueva = segmentKey(p.id, ini, fin);
-        var yaExiste = listaRef.some(function (item) {
-            return segmentKey(item.id, item.inicio_seg, item.fin_seg) === claveNueva;
-        });
-
-        if (yaExiste) {
-            showNotice("Ese mismo video con exactamente ese inicio y fin ya está en la lista.");
+        if (!p.id) {
+            showNotice("Debes ingresar un enlace o ID de video de YouTube.");
             return;
+        }
+
+        var key = segmentKey(p.id, ini, fin);
+        for (var i = 0; i < listaRef.length; i++) {
+            if (segmentKey(listaRef[i].id, listaRef[i].inicio_seg, listaRef[i].fin_seg) === key) {
+                showNotice("Ese mismo tramo ya está en la lista de referencia.");
+                return;
+            }
         }
 
         listaRef.push({
@@ -1144,119 +1267,96 @@
             titulo: tit,
             inicio_seg: ini,
             fin_seg: fin,
-            alcance: alcance
+            alcance: alc
         });
 
         document.getElementById("newRefInput").value = "";
         document.getElementById("newRefTitle").value = "";
-        document.getElementById("newRefStart").value = "00:00:00";
-        document.getElementById("newRefEnd").value = "00:00:00";
         renderRefCards();
         generarJSON();
-    });
+    };
 
-    // Agregar institucional / propaganda
-    document.getElementById("btnAddPromo").addEventListener("click", function () {
+    // Agregar promo / institucional
+    document.getElementById("btnAddPromo").onclick = function () {
         var raw = document.getElementById("newPromoInput").value;
         var p = parseYoutubeInput(raw);
-        var tit = document.getElementById("newPromoTitle").value.trim();
-        if (!p.id) return;
-
-        var existePromo = listaPromos.some(function (item) {
-            return item.id === p.id;
-        });
-        if (existePromo) {
-            showNotice("Ese video institucional o propaganda ya figura en la lista de promos.");
+        var tit = document.getElementById("newPromoTitle").value.replace(/^\s+|\s+$/g, "");
+        if (!p.id) {
+            showNotice("Ingresa un enlace o ID válido para el institucional o propaganda.");
             return;
         }
-
         listaPromos.push({
             id: p.id,
-            titulo: tit || "Institucional / Promo"
+            titulo: tit || ("Promo " + p.id)
         });
         document.getElementById("newPromoInput").value = "";
         document.getElementById("newPromoTitle").value = "";
         renderPromoCards();
         generarJSON();
-    });
+    };
 
-    // Agregar bloque a grilla horaria
-    document.getElementById("btnAddSlot").addEventListener("click", function () {
+    // Fijar bloque en grilla horaria
+    document.getElementById("btnAddSlot").onclick = function () {
         var dia = document.getElementById("slotDay").value;
         var hora = document.getElementById("slotTime").value;
         var p = parseYoutubeInput(document.getElementById("slotVideoInput").value);
         var ini = timeToSeconds(document.getElementById("slotStartHms").value) || p.start || 0;
         var fin = timeToSeconds(document.getElementById("slotEndHms").value) || 0;
-        var label = document.getElementById("slotLabel").value.trim();
+        var label = document.getElementById("slotLabel").value.replace(/^\s+|\s+$/g, "");
 
-        if (hora && p.id) {
-            bloquesGrilla.push({
-                dia: dia,
-                hora: hora,
-                video_id: p.id,
-                inicio_seg: ini,
-                fin_seg: fin,
-                titulo: label || "Programa"
-            });
-            document.getElementById("slotVideoInput").value = "";
-            document.getElementById("slotStartHms").value = "00:00:00";
-            document.getElementById("slotEndHms").value = "00:00:00";
-            document.getElementById("slotLabel").value = "";
-            renderSlots();
-            generarJSON();
+        if (!hora || !p.id) {
+            showNotice("Indica hora y enlace/ID de video para fijar en la grilla.");
+            return;
         }
-    });
 
-    document.getElementById("liveInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) document.getElementById("liveStartSec").value = p.start;
-        actualizarMiniaturasPrincipales();
+        bloquesGrilla.push({
+            dia: dia,
+            hora: hora,
+            video_id: p.id,
+            inicio_seg: ini,
+            fin_seg: fin,
+            titulo: label || ("Bloque " + p.id)
+        });
+
+        document.getElementById("slotVideoInput").value = "";
+        document.getElementById("slotLabel").value = "";
+        renderSlots();
         generarJSON();
-    });
+    };
 
-    document.getElementById("backupInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) document.getElementById("backupStartSec").value = p.start;
-        actualizarMiniaturasPrincipales();
+    // JSON actions
+    document.getElementById("btnGenerateJson").onclick = function () {
         generarJSON();
-    });
+        refreshLiveNowMonitor();
+        document.getElementById("syncStatus").innerHTML = "JSON actualizado en consola";
+    };
 
-    document.getElementById("transitionInput").addEventListener("input", function () {
-        var p = parseYoutubeInput(this.value);
-        if (p.start > 0) document.getElementById("transitionStartSec").value = p.start;
-        actualizarMiniaturasPrincipales();
-        generarJSON();
-    });
-
-    document.getElementById("btnInspectLive").addEventListener("click", function () {
-        var p = parseYoutubeInput(document.getElementById("liveInput").value);
-        loadInEditor(p.id, parseInt(document.getElementById("liveStartSec").value, 10) || 0, 0);
-    });
-
-    document.getElementById("btnInspectBackup").addEventListener("click", function () {
-        var p = parseYoutubeInput(document.getElementById("backupInput").value);
-        loadInEditor(p.id, parseInt(document.getElementById("backupStartSec").value, 10) || 0, 0);
-    });
-
-    ["liveStartSec", "backupStartSec", "transitionStartSec", "nextShowPrefix", "chkRandom", "promoIntervalMin", "reconnectBackSec", "promoScheduleTime"].forEach(function (id) {
-        document.getElementById(id).addEventListener("input", generarJSON);
-        document.getElementById(id).addEventListener("change", generarJSON);
-    });
-
-    document.getElementById("btnGenerateJson").addEventListener("click", generarJSON);
-    document.getElementById("btnReloadJson").addEventListener("click", cargarJSON);
-    document.getElementById("btnToggleJson").addEventListener("click", function () {
-        document.getElementById("jsonDrawer").classList.toggle("open");
-    });
-
-    document.getElementById("btnCopyJson").addEventListener("click", function () {
-        var txt = document.getElementById("jsonOutput").textContent;
+    document.getElementById("btnCopyJson").onclick = function () {
+        var txt = document.getElementById("jsonOutput").innerHTML;
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(txt);
+            showNotice("JSON copiado al portapapeles.");
+        } else {
+            var ta = document.createElement("textarea");
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showNotice("JSON copiado al portapapeles.");
+            } catch (e) {}
+            document.body.removeChild(ta);
         }
-    });
+    };
 
-    cargarJSON();
+    document.getElementById("btnToggleJson").onclick = function () {
+        var drawer = document.getElementById("jsonDrawer");
+        setClassState(drawer, "open", !hasClass(drawer, "open"));
+    };
+
+    document.getElementById("btnReloadJson").onclick = cargarConfiguracionXHR;
+
+    cargarConfiguracionXHR();
 })();
 </script>
 </body>

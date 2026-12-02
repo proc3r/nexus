@@ -6,6 +6,7 @@
   "respaldo_inicio_seg": 0,
   "aleatorio": true,
   "lista_videos": [
+    "7YT6o3YD-Hc",
     "JVuScnjlei8",
     "mCLJcpPLLd8",
     "714cEStttrU",
@@ -13,31 +14,57 @@
   ],
   "lista_referencia": [
     {
+      "id": "7YT6o3YD-Hc",
+      "titulo": "",
+      "inicio_seg": 0,
+      "fin_seg": 0,
+      "alcance": "completo"
+    },
+    {
       "id": "JVuScnjlei8",
       "titulo": "",
-      "inicio_seg": 0
+      "inicio_seg": 0,
+      "fin_seg": 0,
+      "alcance": "completo"
     },
     {
       "id": "mCLJcpPLLd8",
       "titulo": "",
-      "inicio_seg": 0
+      "inicio_seg": 0,
+      "fin_seg": 0,
+      "alcance": "completo"
     },
     {
       "id": "714cEStttrU",
       "titulo": "",
-      "inicio_seg": 0
+      "inicio_seg": 0,
+      "fin_seg": 0,
+      "alcance": "completo"
     },
     {
       "id": "f9pZp-279wA",
       "titulo": "",
-      "inicio_seg": 0
+      "inicio_seg": 0,
+      "fin_seg": 0,
+      "alcance": "completo"
     }
   ],
+  "institucionales": {
+    "videos": [
+      {
+        "id": "HXHphpDJ9T0",
+        "titulo": "Explosion"
+      }
+    ],
+    "intervalo_min": 25,
+    "reconectar_antes_seg": 5,
+    "hora_fija": ""
+  },
   "transicion": {
     "segundos_previos": 120,
-    "video_id": "mCLJcpPLLd8",
+    "video_id": "RK27RX54EJU",
     "inicio_seg": 0,
-    "prefijo_texto": "A CONTINUACIÓN:"
+    "prefijo_texto": "SEÑAL DE PRUEBA"
   },
   "grilla_horaria": [
     {
@@ -46,6 +73,14 @@
       "video_id": "_9zmtz_lKUk",
       "inicio_seg": 12056,
       "titulo": "Programa"
+    },
+    {
+      "dia": "todos",
+      "hora": "16:00",
+      "video_id": "DwbnnR2rh1c",
+      "inicio_seg": 0,
+      "fin_seg": 0,
+      "titulo": "Aca va el Titulo de lo que Viene"
     }
   ]
 }

@@ -48,13 +48,12 @@
             opacity: 0.94;
         }
 
-        /* Indicador EN VIVO arriba a la izquierda */
         .live-badge {
             position: absolute;
             top: 9px;
             left: 10px;
             z-index: 12;
-            display: inline-flex;
+            display: none;
             align-items: center;
             gap: 7px;
             padding: 4px 10px;
@@ -64,6 +63,10 @@
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
             pointer-events: none;
+        }
+
+        .live-badge.visible {
+            display: inline-flex;
         }
 
         .live-dot {
@@ -161,7 +164,6 @@
             transform: scale(1.04);
         }
 
-        /* Botón lateral transparente estilo acción en costado */
         .side-fs-btn {
             position: absolute;
             right: 10px;
@@ -259,6 +261,16 @@
         var indiceLista = 0;
         var esAleatorio = true;
 
+        function actualizarIndicadorVivo(modo) {
+            var badge = document.getElementById("liveBadge");
+            if (!badge) return;
+            if (modo === "vivo") {
+                badge.classList.add("visible");
+            } else {
+                badge.classList.remove("visible");
+            }
+        }
+
         function elegirVideoDeConfig(cfg) {
             if (!cfg) return FALLBACK_VIDEO_ID;
 
@@ -324,10 +336,12 @@
                     return resp.json();
                 })
                 .then(function (cfg) {
+                    actualizarIndicadorVivo(cfg && cfg.modo);
                     var elegido = elegirVideoDeConfig(cfg);
                     cargarVideoEnReproductor(elegido);
                 })
                 .catch(function () {
+                    actualizarIndicadorVivo("vivo");
                     cargarVideoEnReproductor(FALLBACK_VIDEO_ID);
                 });
         }
