@@ -1,11 +1,12 @@
 {
-  "modo": "vivo",
+  "modo": "lista",
   "vivo_id": "7YT6o3YD-Hc",
   "vivo_inicio_seg": 0,
   "respaldo_id": "mCLJcpPLLd8",
   "respaldo_inicio_seg": 0,
   "aleatorio": true,
   "lista_videos": [
+    "075OiI3-vi4",
     "7YT6o3YD-Hc",
     "JVuScnjlei8",
     "mCLJcpPLLd8",
@@ -13,6 +14,13 @@
     "f9pZp-279wA"
   ],
   "lista_referencia": [
+    {
+      "id": "075OiI3-vi4",
+      "titulo": "",
+      "inicio_seg": 2615,
+      "fin_seg": 0,
+      "alcance": "fragmento"
+    },
     {
       "id": "7YT6o3YD-Hc",
       "titulo": "",
