@@ -526,24 +526,35 @@ function speakSubChunk() {
     }
     // ------------------------------------
 
-    // 3. CONFIGURACIÓN DE LA LOCUCIÓN (Forzado de Voz Regional)
+    // 3. CONFIGURACIÓN DE LA LOCUCIÓN (Prioriza Google y evita Server Speech roto)
     const utterance = new SpeechSynthesisUtterance(speechSubChunks[currentSubChunkIndex]);
     window.currentUtterance = utterance;
 
     const langCode = (typeof getTTSLanguageCode === 'function') ? getTTSLanguageCode() : (localStorage.getItem('nexus_preferred_lang') || 'es-ES');
+    const baseLang = langCode.split('-')[0].toLowerCase();
     utterance.lang = langCode;
     utterance.rate = window.readerSpeechRate || 1.0;
-    utterance.volume = nexusVoiceVolume; // Ahora usa el valor del slider
+    utterance.volume = nexusVoiceVolume;
 
     const voices = window.speechSynthesis.getVoices();
     if (voices.length > 0) {
-        let targetVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-') === langCode.toLowerCase());
-        if (!targetVoice) {
-            targetVoice = voices.find(v => v.lang.toLowerCase().startsWith(langCode.split('-')[0].toLowerCase()));
-        }
+        // Filtramos por idioma y excluimos las voces rotas de Server Speech y las que hayan fallado antes
+        const failed = window.nexusFailedVoices || [];
+        const candidates = voices.filter(v =>
+            (v.lang.toLowerCase().replace('_', '-') === langCode.toLowerCase() ||
+             v.lang.toLowerCase().startsWith(baseLang)) &&
+            !v.name.includes('Server Speech') &&
+            !failed.includes(v.name)
+        );
+
+        let targetVoice = candidates.find(v => v.name === 'Google español' && baseLang === 'es')
+            || candidates.find(v => v.name.includes('Google'))
+            || candidates[0]
+            || voices.find(v => v.lang.toLowerCase().startsWith(baseLang) && !failed.includes(v.name));
+
         if (targetVoice) {
             utterance.voice = targetVoice;
-           /* console.log("Nexus Voice: Voz asignada ->", targetVoice.name, "[" + targetVoice.lang + "]");*/
+            console.log("Nexus Voice: Voz asignada ->", targetVoice.name, "[" + targetVoice.lang + "]");
         }
     }
 
@@ -578,10 +589,36 @@ function speakSubChunk() {
         }
     };
 
-    utterance.onerror = (e) => {
+    	utterance.onerror = (e) => {
         if (e.error !== 'interrupted') {
-            console.error("Nexus TTS Error:", e.error);
-            setTimeout(() => { if (window.isSpeaking) speakSubChunk(); }, 500);
+            console.error("Nexus TTS Error:", e.error, "en voz:", utterance.voice?.name);
+
+            if (e.error === 'synthesis-failed' && utterance.voice) {
+                // Registramos esta voz como rota para no volver a elegirla
+                window.nexusFailedVoices = window.nexusFailedVoices || [];
+                if (!window.nexusFailedVoices.includes(utterance.voice.name)) {
+                    window.nexusFailedVoices.push(utterance.voice.name);
+                }
+            }
+
+            // Reintentamos una sola vez con la siguiente voz válida, o pasamos a modo visual si no quedan
+            const base = (utterance.lang || 'es').split('-')[0].toLowerCase();
+            const failed = window.nexusFailedVoices || [];
+            const remaining = window.speechSynthesis.getVoices().filter(v =>
+                v.lang.toLowerCase().startsWith(base) && !failed.includes(v.name)
+            );
+
+            if (remaining.length > 0 && window.isSpeaking) {
+                setTimeout(() => { if (window.isSpeaking) speakSubChunk(); }, 300);
+            } else {
+                console.warn("Nexus Voice: Sin voces funcionales para", base, "- activando modo visual.");
+                window.hasAvailableVoice = false;
+                if (typeof showVisualTimer === 'function') {
+                    showVisualTimer(calculateReadingTime(speechSubChunks.join(" ")));
+                } else {
+                    stopSpeech();
+                }
+            }
         }
     };
 
